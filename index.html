@@ -211,6 +211,7 @@ const NO_GROUP = 'General';
 const DEFAULT_APP_NAME = 'ZEBS Ops';               // shown until you set your own in Lists & backup                        // label for items with no workstream/sub-category
 
 const BACKUP_REMIND_DAYS = 7;                      // header turns red when your last backup is older than this
+const LINKED_FILE = 'tracker-data.json';           // file the computer keeps up to date in your linked OneDrive folder
 
 /* =====================================================================
    2. APP STATE — everything the screen shows comes from here
@@ -304,12 +305,19 @@ function persist(keepDate) {
   try { localStorage.setItem(STORE_KEY, fileBody()); failed = ''; }
   catch { failed = 'Could not save on this device – download a backup now'; }
   showSaved();
+  writeSoon();   // also save to the linked OneDrive folder, if there is one (section 14)
 }
 /* Top-right status: saved state plus a nudge when a backup is due */
 function showSaved() {
   const el = $('saved');
   if (failed) { el.className = 'saved bad'; el.textContent = failed; return; }
   if (!S.ready) { el.textContent = ''; return; }
+  if (folder) {   // linked to a OneDrive folder (computer only)
+    el.className = 'saved' + (!folderOK || fileErr ? ' bad' : '');
+    el.innerHTML = !folderOK ? '<button class="link" data-act="reconnect" style="color:inherit;padding:0;min-height:0">Reconnect OneDrive folder</button>'
+      : fileErr ? esc(fileErr) : 'Saved to OneDrive folder';
+    return;
+  }
   let last = null; try { last = localStorage.getItem(BACKUP_KEY); } catch { }
   const days = last ? Math.floor((Date.now() - new Date(last)) / 864e5) : null;
   const due = days === null || days >= BACKUP_REMIND_DAYS;
@@ -341,17 +349,27 @@ function replaceAll(d) { load(d); persist(true); render(); }   // keeps the file
 function message(html) { $('nav').innerHTML = ''; $('saved').textContent = ''; $('view').innerHTML = `<div class="box" style="max-width:620px">${html}</div>`; }
 function start() {
   try { navigator.storage?.persist?.(); } catch { }   // ask the browser not to clear this data
+  if (CAN_LINK) reattachFolder();                      // reconnect the OneDrive folder, if one was linked
   let d = null;
   try { d = JSON.parse(localStorage.getItem(STORE_KEY)); } catch { }
   if (!d || !d.lists) {
     message(`<h3>Welcome</h3><p>New here? Tap the <b>?</b> at the top to see how it's organised. This device has no tracker data yet. Pick your <b>tracker-data.json</b> (or any backup file) to load it, or start with an empty tracker.</p>
       <p class="muted" style="font-size:14px">On iPhone: Choose data file, then in Files tap Browse › OneDrive (needs the OneDrive app).</p>
       <div class="row"><label class="btn" style="display:flex;align-items:center;color:var(--bg);font-size:16px">Choose data file<input type="file" id="firstImport" accept=".json,application/json" hidden></label>
-      <button class="btn ghost" data-act="startEmpty">Start empty</button></div>`);
+      <button class="btn ghost" data-act="startEmpty">Start empty</button></div>
+      ${CAN_LINK ? '<p class="muted" style="font-size:14px;margin-top:16px">On this computer you can instead link your OneDrive folder, so every change saves there automatically:</p><button class="btn ghost" data-act="linkFolder">Link OneDrive folder</button>' : ''}`);
     return;
   }
   load(d); render(); showSaved();
 }
+/* Reattach the linked OneDrive folder (computer, Chrome/Edge) */
+const reattachFolder = () => kvGet('folder').then(async h => {
+  if (!h) return;
+  folder = h;
+  try { folderOK = (await h.queryPermission({ mode: 'readwrite' })) === 'granted'; } catch { folderOK = false; }
+  if (folderOK) { await checkFolder(); writeSoon(); }
+  showSaved(); render();
+}).catch(() => { });
 // If the app is open in two tabs on the same device, keep them in step
 addEventListener('storage', e => { if (e.key === STORE_KEY && e.newValue) { try { load(JSON.parse(e.newValue)); render(); showSaved(); } catch { } } });
 
@@ -554,8 +572,18 @@ function renderLists() {
         <select id="dMove"><option value="">be deleted too (with their tasks)</option>${allDepts().filter(d => d !== editDept).map(d => `<option value="${esc(d)}">move to ${esc(d)}</option>`).join('')}</select></label>
         <button class="btn danger" data-act="deleteDept">Delete department</button></div>
     </div>
+    <div class="box section"><h3>Auto-save to OneDrive</h3>
+      ${!CAN_LINK ? `<p class="muted" style="margin:0">Auto-save works on a computer in Chrome or Edge. On this device:</p>
+        <ul style="margin:8px 0 0;padding-left:20px;font-size:15px"><li><b>Get the computer's latest data:</b> Restore from file (below) and pick <b>${esc(LINKED_FILE)}</b> in your OneDrive folder.</li>
+        <li><b>Send this device's changes to the computer:</b> Download backup and save it in that same OneDrive folder. The computer offers to load it next time you open the app there.</li></ul>`
+      : folder ? `<p class="muted" style="margin:0">Linked to the folder <b>${esc(folder.name)}</b>. Every change saves to <b>${esc(LINKED_FILE)}</b> there, and OneDrive syncs it. When you come back to the app, it also checks that folder for newer backups saved from your phone.</p>
+        <div class="row">${folderOK ? '<button class="btn" data-act="checkFolder">Check for newer data now</button>' : '<button class="btn" data-act="reconnect">Reconnect folder</button>'}
+        <button class="btn ghost" data-act="unlinkFolder">Unlink folder</button></div>`
+      : `<p class="muted" style="margin:0">Link your OneDrive folder (e.g. <b>ZEBS Ops Tracker</b>) and every change will save to <b>${esc(LINKED_FILE)}</b> in it automatically, with no downloading. Chrome asks you to allow access.</p>
+        <div class="row"><button class="btn" data-act="linkFolder">Link OneDrive folder</button></div>`}
+    </div>
     <div class="box section"><h3>Backups &amp; moving between devices</h3>
-      <p class="muted" style="margin:0">Your data is saved in this browser on this device only (last change ${esc(fmtWhen(S.changedAt))}). To keep it safe, or to move it to your other device: <b>Download backup</b> and save the file in OneDrive, then on the other device use <b>Restore from file</b> and pick it from OneDrive. Restore replaces everything on that device.</p>
+      <p class="muted" style="margin:0">${folder && folderOK ? `Your data is saved in this browser and in your linked OneDrive folder (last change ${esc(fmtWhen(S.changedAt))}). Download backup gives you an extra dated copy.` : `Your data is saved in this browser on this device only (last change ${esc(fmtWhen(S.changedAt))}).`} To keep it safe, or to move it to your other device: <b>Download backup</b> and save the file in OneDrive, then on the other device use <b>Restore from file</b> and pick it from OneDrive. Restore replaces everything on that device.</p>
       <div class="row"><button class="btn" data-act="download">Download backup</button>
         <button class="btn ghost" data-act="copy">Copy backup text</button>
         <label class="btn ghost" style="display:flex;align-items:center;color:var(--ink);font-size:16px">Restore from file<input type="file" id="restore" accept=".json,application/json" hidden></label></div>
@@ -633,6 +661,10 @@ const actions = {
   },
   saveSubs: () => { if (!listWs) return; S.lists.subs[subKey(listDept, listWs)] = lines('lSubs'); saveLists(); toast('Sub-categories saved'); },
   download: downloadBackup,
+  linkFolder: () => linkFolder(),
+  reconnect: () => reconnectFolder(),
+  unlinkFolder: async () => { if (await ask('Stop saving to the OneDrive folder? Your data stays in this browser; the file in OneDrive is left as it is.', 'Unlink')) unlinkFolder(); },
+  checkFolder: async () => { if (!await checkFolder(true)) toast('You already have the newest data'); },
   startEmpty: () => { replaceAll({}); location.hash = 'lists'; render(); },
   copy: async () => { try { await navigator.clipboard.writeText(backupText()); markBackedUp(); toast('Backup copied'); } catch { toast('Copy was blocked by the browser'); } },
 };
@@ -937,7 +969,94 @@ function showHelp() {
 }
 
 /* =====================================================================
-   14. BACKUP — how data moves between devices (via OneDrive)
+   14. AUTO-SAVE TO A ONEDRIVE FOLDER (Chrome/Edge on a computer)
+   You pick your OneDrive folder once. The app then writes every change
+   to LINKED_FILE in it, and OneDrive syncs it to the cloud. Each time
+   you come back to the app it looks in the folder for a newer backup
+   (e.g. one saved from your phone) and offers to load it.
+   The folder link is remembered in the browser (IndexedDB). Chrome may
+   ask you to allow access again in a new session: "Reconnect".
+   ===================================================================== */
+const CAN_LINK = 'showDirectoryPicker' in window;
+let folder = null, folderOK = false, fileErr = '', writeTimer = null, skipSavedAt = '';
+
+/* Tiny key-value store in IndexedDB (folder links can't go in localStorage) */
+function kv(mode, fn) {
+  return new Promise((ok, fail) => {
+    const r = indexedDB.open('zebs-ops', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onerror = () => fail(r.error);
+    r.onsuccess = () => { const tx = r.result.transaction('kv', mode), q = fn(tx.objectStore('kv')); tx.oncomplete = () => ok(q.result); tx.onerror = () => fail(tx.error); };
+  });
+}
+const kvGet = k => kv('readonly', st => st.get(k));
+const kvSet = (k, v) => kv('readwrite', st => st.put(v, k));
+const kvDel = k => kv('readwrite', st => st.delete(k));
+
+async function linkFolder() {
+  let h;
+  try { h = await window.showDirectoryPicker({ id: 'zebs-ops', mode: 'readwrite' }); }
+  catch (e) { if (e.name !== 'AbortError') toast('Could not link the folder: ' + e.message); return; }
+  folder = h; folderOK = true; fileErr = '';
+  try { await kvSet('folder', h); } catch { }
+  const found = await checkFolder(true);
+  if (!S.ready) {   // first run on this computer and no data file in the folder yet
+    if (!found) { toast(`No tracker data in “${h.name}” yet – choose your data file or start empty`); return; }
+  }
+  writeSoon(); render(); showSaved();
+  toast(`Linked to “${h.name}” – changes now save there`);
+}
+async function reconnectFolder() {
+  if (!folder) return;
+  try { folderOK = (await folder.requestPermission({ mode: 'readwrite' })) === 'granted'; } catch { folderOK = false; }
+  if (folderOK) { fileErr = ''; await checkFolder(); writeSoon(); toast('Reconnected to your OneDrive folder'); }
+  showSaved(); render();
+}
+async function unlinkFolder() {
+  folder = null; folderOK = false; fileErr = '';
+  try { await kvDel('folder'); } catch { }
+  showSaved(); render(); toast('Folder unlinked');
+}
+function writeSoon() { if (!folder || !folderOK || !S.ready) return; clearTimeout(writeTimer); writeTimer = setTimeout(writeFile, 800); }
+async function writeFile() {
+  try {
+    const fh = await folder.getFileHandle(LINKED_FILE, { create: true });
+    const w = await fh.createWritable(); await w.write(fileBody()); await w.close();
+    fileErr = '';
+  } catch (e) {
+    console.warn(e);
+    if (e.name === 'NotAllowedError' || e.name === 'SecurityError') folderOK = false;
+    else fileErr = 'Could not save to OneDrive folder';
+  }
+  showSaved();
+}
+/* Look for the newest tracker file in the folder; offer to load it if it's newer than this browser's data.
+   Returns true if newer data was found. */
+async function checkFolder(manual) {
+  if (!folder || !folderOK) return false;
+  let best = null;
+  try {
+    for await (const [name, h] of folder.entries()) {
+      if (h.kind !== 'file' || !/\.json$/i.test(name)) continue;
+      try {
+        const f = await h.getFile(); if (f.size > 5e6) continue;
+        const d = JSON.parse(await f.text());
+        if (d && d.lists && d.projects && d.tasks && d.savedAt && (!best || d.savedAt > best.d.savedAt)) best = { name, d };
+      } catch { }
+    }
+  } catch (e) { console.warn(e); return false; }
+  if (!best || (S.ready && S.changedAt && best.d.savedAt <= S.changedAt)) return false;
+  if (!S.ready) { load(best.d); persist(true); location.hash = 'overview'; render(); toast(`Loaded “${best.name}”`); return true; }
+  if (!manual && best.d.savedAt === skipSavedAt) return true;
+  const ok = await ask(`Newer data found in your OneDrive folder: “${best.name}”, saved ${fmtWhen(best.d.savedAt)}. This computer was last changed ${fmtWhen(S.changedAt)}. Load the newer data? It replaces what's on this computer.`, 'Load newer data');
+  if (ok) { load(best.d); persist(true); render(); toast('Newer data loaded'); } else skipSavedAt = best.d.savedAt;
+  return true;
+}
+// When you come back to the app, check the folder for something newer (e.g. a backup from your phone)
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && folder && folderOK && !$('dlg').open && !$('ask').open) checkFolder(); });
+
+/* =====================================================================
+   15. BACKUP — how data moves between devices (via OneDrive)
    ===================================================================== */
 const backupText = () => fileBody();
 function markBackedUp() { try { localStorage.setItem(BACKUP_KEY, new Date().toISOString()); } catch { } showSaved(); }
