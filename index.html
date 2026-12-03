@@ -163,6 +163,7 @@ a.stat span::after{content:' ›'}
 
 /* Help (?) button and the quick intro */
 .brand h1{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.home{color:inherit;text-decoration:none;border-radius:6px}.home:hover{text-decoration:underline}.home:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media(max-width:600px){.brand{flex-wrap:wrap;row-gap:2px}.saved{font-size:12px}}
 .help{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font-weight:800;font-size:17px;line-height:1;padding:0;cursor:pointer;flex:none}
 .help:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -184,7 +185,7 @@ input[hidden]{display:none!important}
 <body>
 
 <header class="top">
-  <div class="brand"><h1><span id="appName">ZEBS Ops</span><button class="help" data-act="help" aria-label="How to use this app" title="How to use">?</button></h1><span class="saved" id="saved">Loading…</span></div>
+  <div class="brand"><h1><a id="appName" href="#overview" class="home" title="Back to Overview">ZEBS Ops</a><button class="help" data-act="help" aria-label="How to use this app" title="How to use">?</button></h1><span class="saved" id="saved">Loading…</span></div>
   <div class="qa">
     <input id="qa" type="search" autocomplete="off" placeholder="Quick add: type e.g. “Finance Commission”" aria-label="Quick add">
     <div class="qa-list" id="qaList" role="listbox"></div>
@@ -395,6 +396,8 @@ function render() {
 }
 $('view').addEventListener('focusout', () => setTimeout(() => { if (deferred) render(); }, 50));
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+// Tapping the app name while already on the Overview just scrolls back to the top
+$('appName').addEventListener('click', () => { if (!location.hash || location.hash === '#overview') { render(); scrollTo(0, 0); } });
 
 function renderNav(h) {
   const active = d => Object.values(S.projects).filter(p => p.dept === d && !isClosed(p.status)).length;
