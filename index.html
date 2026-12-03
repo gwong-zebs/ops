@@ -25,6 +25,7 @@
   --claret:light-dark(#c0392b,#ff7b6e);  /* overdue, delete, priority 1 */
   --amber:light-dark(#a65300,#f0a04b);   /* due soon, On Hold, priority 2 */
   --soft:light-dark(#e8ecf2,#141c2a);    /* department columns, input fields */
+  --chartgrey:light-dark(#8a8f98,#7d828b); /* "Not Started" in Insights charts */
 }
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -177,6 +178,26 @@ dialog h4{margin:10px 0 0;font-size:16px}
 .where div{background:var(--soft);border-radius:8px;padding:8px 12px;font-size:14px}
 .where b{display:block;font-size:15px}
 dialog ul{margin:0;padding-left:20px;font-size:14px}dialog li{margin:3px 0}
+
+/* Insights charts (bars are plain HTML; every bar is a link to its list) */
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;align-items:start}
+.chart{background:var(--card);border-radius:12px;padding:16px}
+.chart h3{font-size:18px;margin:0 0 2px}
+.chart .find{margin:0 0 12px;color:var(--muted);font-size:14px}
+.crow{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.2em;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+.crow .cl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+a.cl:hover{text-decoration:underline}
+.crow .cv{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cbar{display:flex;gap:2px;height:16px;min-width:0}
+.cbar a{display:block;height:100%;min-width:6px}
+.cbar a:last-child{border-radius:0 4px 4px 0}
+.cbar a:hover,.cbar a:focus-visible{filter:brightness(1.15);outline:2px solid var(--ink);outline-offset:1px}
+.ctrack{display:block;height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;margin:8px 0;font-size:14px}.prow .ctrack{grid-column:1/-1}.prow .cl{color:var(--ink);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.prow a.cl:hover{text-decoration:underline}
+.ctrack i{display:block;height:100%;background:var(--accent);border-radius:0 5px 5px 0}
+.clegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-top:10px}
+.clegend span{display:flex;align-items:center;gap:6px}.clegend b{width:11px;height:11px;border-radius:3px;display:inline-block}
+.sec-h{font-size:18px;margin:22px 0 10px}
 .loading{padding:40px 0;color:var(--muted)}
 input[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -391,7 +412,8 @@ function render() {
   if (h.startsWith('dept-')) renderDept(allDepts().find(d => slug(d) === h.slice(5)));
   else if (h.startsWith('project-')) renderProject(h.slice(8));
   else if (h === 'lists') renderLists();
-  else if (FILTERS[h]) renderFiltered(h);
+  else if (h === 'insights') renderInsights();
+  else if (FILTERS[h] || h.startsWith('list/')) renderFiltered(h);
   else renderOverview();
 }
 $('view').addEventListener('focusout', () => setTimeout(() => { if (deferred) render(); }, 50));
@@ -403,6 +425,7 @@ function renderNav(h) {
   const active = d => Object.values(S.projects).filter(p => p.dept === d && !isClosed(p.status)).length;
   $('nav').innerHTML =
     `<a href="#overview" class="${!h || h === 'overview' ? 'on' : ''}">Overview</a>` +
+    `<a href="#insights" class="${h === 'insights' || h.startsWith('list/') ? 'on' : ''}">Insights</a>` +
     allDepts().map(d => `<a href="#dept-${slug(d)}" class="${h === 'dept-' + slug(d) ? 'on' : ''}">${esc(d)} <span>${active(d) || ''}</span></a>`).join('') +
     `<a href="#lists" class="${h === 'lists' ? 'on' : ''}">Lists &amp; backup</a>`;
   const on = $('nav').querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -600,24 +623,135 @@ $('view').addEventListener('change', e => {
   if (e.target.id === 'restore' && e.target.files[0]) restoreBackup(e.target.files[0]);
 });
 
-/* ---- 7e. FILTERED LISTS: what you get when you tap a number on the Overview ---- */
+/* ---- 7e. FILTERED LISTS: behind the Overview numbers and every Insights bar ---- */
 const byDue = ([, a], [, b]) => (a.due || '9').localeCompare(b.due || '9') || (a.priority || 2) - (b.priority || 2);
+const activeProjects = () => Object.entries(S.projects).filter(([, p]) => !isClosed(p.status));
+const openTasks = () => Object.entries(S.tasks).filter(([, t]) => !isClosed(t.status) && S.projects[t.project]);
+const sinceUpdate = p => { const n = daysLeft(p.updated); return n === null ? null : -n; };   // days since last update
+// Overview numbers
 const FILTERS = {
   'active':     { title: 'Active projects', kind: 'projects', test: p => !isClosed(p.status) },
   'overdue':    { title: 'Overdue projects', kind: 'projects', test: p => !isClosed(p.status) && daysLeft(p.due) < 0 },
   'due-soon':   { title: `Projects due in the next ${DUE_SOON_DAYS} days`, kind: 'projects', test: p => { const n = daysLeft(p.due); return !isClosed(p.status) && n !== null && n >= 0 && n <= DUE_SOON_DAYS; } },
   'open-tasks': { title: 'Open tasks', kind: 'tasks', test: t => !isClosed(t.status) && S.projects[t.project] },
 };
-function renderFiltered(key) {
-  const f = FILTERS[key];
-  const items = Object.entries(f.kind === 'projects' ? S.projects : S.tasks).filter(([, x]) => f.test(x)).sort(byDue);
-  const body = !items.length ? '<p class="loading">Nothing here right now.</p>'
-    : f.kind === 'projects' ? `<div class="cards">${items.map(([id, p]) => projectCard(id, p, true)).join('')}</div>`
-    : `<div class="box"><ul class="tasks" style="margin:0">${items.map(([id, t]) => taskRow(id, t, true)).join('')}</ul></div>`;
+// Insights buckets: [key, chart label, list title, colour, test on a number of days]
+const DUE_BUCKETS = [
+  ['overdue', 'Overdue', 'Overdue projects', 'var(--claret)', n => n !== null && n < 0],
+  ['soon', `Next ${DUE_SOON_DAYS} days`, `Projects due in the next ${DUE_SOON_DAYS} days`, 'var(--amber)', n => n !== null && n >= 0 && n <= DUE_SOON_DAYS],
+  ['month', `${DUE_SOON_DAYS + 1}–30 days`, `Projects due in ${DUE_SOON_DAYS + 1}–30 days`, 'var(--accent)', n => n !== null && n > DUE_SOON_DAYS && n <= 30],
+  ['later', 'Over 30 days', 'Projects due in more than 30 days', 'var(--accent)', n => n !== null && n > 30],
+  ['nodate', 'No due date', 'Projects with no due date', 'var(--chartgrey)', n => n === null],
+];
+const STALE_BUCKETS = [
+  ['fresh', '0–14 days', 'Projects updated in the last 14 days', 'var(--accent)', n => n !== null && n <= 14],
+  ['mid', '15–30 days', 'Projects last updated 15–30 days ago', 'var(--amber)', n => n !== null && n > 14 && n <= 30],
+  ['old', 'Over 30 days', 'Projects not updated in over 30 days', 'var(--claret)', n => n === null || n > 30],
+];
+const CHART_STATUSES = [['In Progress', 'var(--accent)'], ['Not Started', 'var(--chartgrey)'], ['On Hold', 'var(--amber)']];
+const listHref = (...parts) => '#list/' + parts.map(encodeURIComponent).join('/');
+
+/* Work out what a list address shows: { title, back, projects?, tasks? } */
+function listDef(h) {
+  if (FILTERS[h]) {
+    const f = FILTERS[h], items = Object.entries(f.kind === 'projects' ? S.projects : S.tasks).filter(([, x]) => f.test(x));
+    return { title: f.title, back: 'overview', [f.kind]: items };
+  }
+  let parts; try { parts = h.split('/').slice(1).map(decodeURIComponent); } catch { return null; }
+  const [type, a, b] = parts, act = activeProjects(), back = 'insights';
+  if (type === 'due') { const k = DUE_BUCKETS.find(x => x[0] === a); return k && { title: k[2], back, projects: act.filter(([, p]) => k[4](daysLeft(p.due))) }; }
+  if (type === 'stale') { const k = STALE_BUCKETS.find(x => x[0] === a); return k && { title: k[2], back, projects: act.filter(([, p]) => k[4](sinceUpdate(p))) }; }
+  if (type === 'owner') return { title: a ? `${a}'s work` : 'Work with no owner', back, projects: act.filter(([, p]) => (p.owner || '') === a), tasks: openTasks().filter(([, t]) => (t.owner || '') === a) };
+  if (type === 'dept-status') return { title: `${a}: ${b}`, back, projects: act.filter(([, p]) => p.dept === a && p.status === b) };
+  if (type === 'no-tasks') return { title: 'Active projects with no tasks yet', back, projects: act.filter(([id]) => !tasksOf(id).length) };
+  return null;
+}
+function renderFiltered(h) {
+  const f = listDef(h);
+  if (!f) { location.hash = 'overview'; return; }
+  const ps = (f.projects || []).sort(byDue), ts = (f.tasks || []).sort(byDue), both = f.projects && f.tasks;
+  const projHtml = ps.length ? `<div class="cards">${ps.map(([id, p]) => projectCard(id, p, true)).join('')}</div>` : '';
+  const taskHtml = ts.length ? `<div class="box"><ul class="tasks" style="margin:0">${ts.map(([id, t]) => taskRow(id, t, true)).join('')}</ul></div>` : '';
+  const count = [f.projects && `${ps.length} project${ps.length === 1 ? '' : 's'}`, f.tasks && `${ts.length} open task${ts.length === 1 ? '' : 's'}`].filter(Boolean).join(' and ');
   $('view').innerHTML = `
-    <p style="margin:0 0 6px"><a href="#overview" class="link">‹ Overview</a></p>
-    <div class="head"><div><h2>${esc(f.title)}</h2><p>${items.length} ${f.kind === 'projects' ? 'project' : 'task'}${items.length === 1 ? '' : 's'}, soonest due first${f.kind === 'tasks' ? '. Tap a task to edit it' : ''}.</p></div></div>
-    ${body}`;
+    <p style="margin:0 0 6px"><a href="#${f.back}" class="link">‹ ${f.back === 'insights' ? 'Insights' : 'Overview'}</a></p>
+    <div class="head"><div><h2>${esc(f.title)}</h2><p>${count}, soonest due first${f.tasks ? '. Tap a task to edit it' : ''}.</p></div></div>
+    ${!ps.length && !ts.length ? '<p class="loading">Nothing here right now.</p>' : ''}
+    ${both && ps.length ? '<h3 class="sec-h">Projects</h3>' : ''}${projHtml}
+    ${both && ts.length ? '<h3 class="sec-h">Open tasks</h3>' : ''}${taskHtml}`;
+}
+
+/* ---- 7f. INSIGHTS: five charts of the live data. Every bar links to its list (7e). ---- */
+function crow(label, href, bar, value, labelTitle) {
+  const lab = href ? `<a class="cl" href="${esc(href)}" title="${esc(labelTitle || label)}">${esc(label)}</a>` : `<span class="cl" title="${esc(labelTitle || label)}">${esc(label)}</span>`;
+  return `<div class="crow">${lab}${bar}<span class="cv">${value}</span></div>`;
+}
+const seg = (n, total, colour, href, tip) => `<a href="${esc(href)}" style="flex:${n};background:${colour}" title="${esc(tip)}" aria-label="${esc(tip)}"></a>`;
+const barOf = (pct, inner) => `<div class="cbar" style="width:${Math.max(pct, 0)}%">${inner}</div>`;
+const legend = items => `<div class="clegend">${items.map(([l, c]) => `<span><b style="background:${c}"></b>${esc(l)}</span>`).join('')}</div>`;
+
+function renderInsights() {
+  const act = activeProjects();
+  if (!act.length) { $('view').innerHTML = '<div class="head"><div><h2>Insights</h2></div></div><p class="loading">No active projects yet. Charts appear once you add some.</p>'; return; }
+
+  // 1. Active work by department, split by status
+  const depts = allDepts().map(d => {
+    const c = CHART_STATUSES.map(([st]) => act.filter(([, p]) => p.dept === d && p.status === st).length);
+    return [d, c, c.reduce((x, y) => x + y, 0)];
+  }).filter(x => x[2]).sort((x, y) => y[2] - x[2]);
+  const maxD = Math.max(...depts.map(x => x[2]));
+  const top = depts[0];
+  const c1 = depts.map(([d, c, t]) => crow(d, '#dept-' + slug(d),
+    barOf(t / maxD * 100, c.map((n, i) => n ? seg(n, t, CHART_STATUSES[i][1], listHref('dept-status', d, CHART_STATUSES[i][0]), `${d}: ${n} ${CHART_STATUSES[i][0].toLowerCase()}`) : '').join('')), t)).join('');
+
+  // 2. Due-date runway
+  const due = DUE_BUCKETS.map(k => [k, act.filter(([, p]) => k[4](daysLeft(p.due))).length]).filter(([k, n]) => n || k[0] !== 'nodate');
+  const maxDue = Math.max(1, ...due.map(x => x[1]));
+  const nOver = due.find(([k]) => k[0] === 'overdue')?.[1] || 0;
+  const c2 = due.map(([k, n]) => crow(k[1], n ? listHref('due', k[0]) : '', barOf(n / maxDue * 100, n ? seg(n, n, k[3], listHref('due', k[0]), `${k[1]}: ${n} project${n === 1 ? '' : 's'}`) : ''), n)).join('');
+
+  // 3. Workload by owner (active projects; open tasks shown alongside)
+  const ownersMap = {};
+  act.forEach(([, p]) => { const o = p.owner || ''; (ownersMap[o] = ownersMap[o] || [0, 0])[0]++; });
+  openTasks().forEach(([, t]) => { const o = t.owner || ''; (ownersMap[o] = ownersMap[o] || [0, 0])[1]++; });
+  const owners = Object.entries(ownersMap).sort((x, y) => y[1][0] - x[1][0] || y[1][1] - x[1][1] || x[0].localeCompare(y[0]));
+  const maxO = Math.max(1, ...owners.map(x => x[1][0]));
+  const [topO, [topP, topT]] = owners[0];
+  const c3 = owners.map(([o, [np, nt]]) => crow(o || 'No owner', listHref('owner', o),
+    barOf(np / maxO * 100, np ? seg(np, np, 'var(--accent)', listHref('owner', o), `${o || 'No owner'}: ${np} active project${np === 1 ? '' : 's'}, ${nt} open task${nt === 1 ? '' : 's'}`) : ''),
+    `${np}<span class="muted" style="font-size:12px"> · ${nt}t</span>`)).join('');
+
+  // 4. Task progress by project (active projects that have tasks)
+  const prog = act.map(([id, p]) => [id, p, progress(id)]).filter(([, , r]) => r.total)
+    .sort((x, y) => y[2].done / y[2].total - x[2].done / x[2].total || y[2].total - x[2].total);
+  const noTasks = act.filter(([id]) => !tasksOf(id).length).length;
+  const c4 = prog.map(([id, p, r]) => `<div class="prow"><a class="cl" href="#project-${id}" title="${esc(p.name)}">${esc(p.name)}</a><span class="cv">${r.done}/${r.total}</span>
+    <a class="ctrack" href="#project-${id}" title="${esc(p.name)}: ${r.done} of ${r.total} tasks done" aria-label="${esc(p.name)}: ${r.done} of ${r.total} tasks done"><i style="width:${r.done / r.total * 100}%"></i></a></div>`).join('');
+
+  // 5. Time since last update
+  const st = STALE_BUCKETS.map(k => [k, act.filter(([, p]) => k[4](sinceUpdate(p))).length]);
+  const maxS = Math.max(1, ...st.map(x => x[1]));
+  const nOld = st[2][1];
+  const c5 = st.map(([k, n]) => crow(k[1], n ? listHref('stale', k[0]) : '', barOf(n / maxS * 100, n ? seg(n, n, k[3], listHref('stale', k[0]), `${k[1]}: ${n} project${n === 1 ? '' : 's'}`) : ''), n)).join('');
+
+  $('view').innerHTML = `
+    <div class="head"><div><h2>Insights</h2><p>Live charts of your ${act.length} active projects. Tap any bar or name to see that list.</p></div></div>
+    <div class="ins">
+      <section class="chart"><h3>Active work by department</h3>
+        <p class="find">${esc(top[0])} has the most active work (${top[2]} project${top[2] === 1 ? '' : 's'}).</p>${c1}
+        ${legend(CHART_STATUSES)}</section>
+      <section class="chart"><h3>Due-date runway</h3>
+        <p class="find">${nOver ? `${nOver} of ${act.length} active projects are overdue.` : 'Nothing is overdue.'}</p>${c2}</section>
+      <section class="chart"><h3>Workload by owner</h3>
+        <p class="find">${esc(topO || 'No owner')} owns ${topP} of ${act.length} active projects${topT ? ` and ${topT} open task${topT === 1 ? '' : 's'}` : ''}.</p>${c3}
+        <div class="clegend"><span>Bars show active projects; “t” is open tasks.</span></div></section>
+      <section class="chart"><h3>Task progress by project</h3>
+        <p class="find">Tasks done out of total.${noTasks ? ` <a class="link" href="${listHref('no-tasks')}">${noTasks} active project${noTasks === 1 ? ' has' : 's have'} no tasks yet ›</a>` : ''}</p>
+        ${c4 || '<p class="muted">No tasks added yet.</p>'}</section>
+      <section class="chart"><h3>Time since last update</h3>
+        <p class="find">${nOld ? `${nOld} active project${nOld === 1 ? ' hasn’t' : 's haven’t'} been updated in over 30 days.` : 'Everything has been updated in the last month.'}</p>${c5}
+        <div class="clegend"><span>Counted from each project's “updated” date, which changes whenever you edit it or its tasks.</span></div></section>
+    </div>`;
 }
 
 /* =====================================================================
@@ -942,6 +1076,7 @@ const HELP_LEVELS = [   // [name, what it is, example]
 ];
 const HELP_SCREENS = [
   ['Overview', 'The big picture: one column per department with its active projects. Tap a number at the top to see that list.'],
+  ['Insights', 'Charts of your live data: work by department, deadlines, workload by owner, task progress and stale projects. Tap any bar to see that list.'],
   ['Department tabs', 'One department in detail: its workstreams, sub-categories, projects and their tasks.'],
   ['Project page', 'Everything about one project. Change any field and it saves; add, edit or tick off tasks.'],
   ['Lists & backup', 'Edit departments, workstreams, owners and the app name; back up, restore, rename or delete departments.'],
