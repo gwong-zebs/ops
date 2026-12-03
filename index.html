@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZEBS Ops Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm working tool, like a newsroom's assignment board.
+   IDEA: a wall of department columns with project cards pinned under each.
+   PICTURE: the board itself, first thing on screen.
+   COLOUR and TYPE: cool slate ground, navy ink, blue for progress, red for overdue. Libre Franklin.
+   LAYOUT: header with quick-add, a row of department tabs, then the current view. */
+
+/* ---------- Colours (change these to re-theme the whole app) ---------- */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f3f5f8,#0f1520);      /* page background: cool slate */
+  --card:light-dark(#ffffff,#182131);    /* cards and panels */
+  --ink:light-dark(#18233a,#e6ecf5);     /* main text, dark buttons */
+  --muted:light-dark(#5b6678,#9aa6b8);   /* secondary text */
+  --line:light-dark(#dde2ea,#2a3547);    /* borders, empty progress bar */
+  --accent:light-dark(#2f6fd0,#6fa3ff);  /* In Progress, progress bars, links */
+  --claret:light-dark(#c0392b,#ff7b6e);  /* overdue, delete, priority 1 */
+  --amber:light-dark(#a65300,#f0a04b);   /* due soon, On Hold, priority 2 */
+  --soft:light-dark(#e8ecf2,#141c2a);    /* department columns, input fields */
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+
+/* ---------- Header + quick add ---------- */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(4vw,14px) 0}
+.brand{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.brand h1{font-size:22px;font-weight:800}
+.saved{font-size:13px;color:var(--muted)}
+.saved.bad{color:var(--claret);font-weight:600}
+.saved a{color:inherit}
+.qa{position:relative;margin:10px 0}
+.qa input{width:100%;height:48px;border:2px solid var(--ink);border-radius:10px;padding:0 14px;background:var(--card);font-size:16px}
+.qa input:focus{outline:3px solid var(--accent);outline-offset:1px}
+.qa-list{position:absolute;left:0;right:0;top:52px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0003;overflow:hidden;display:none}
+.qa-list.open{display:block}
+.qa-list button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 14px;min-height:44px;cursor:pointer;border-bottom:1px solid var(--line)}
+.qa-list button:last-child{border-bottom:0}
+.qa-list button:hover,.qa-list button:focus{background:var(--soft);outline:none}
+.qa-list small{display:block;color:var(--muted);font-size:13px}
+.qa-hint{padding:10px 14px;color:var(--muted);font-size:14px}
+
+.nav{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:thin}
+.nav a{flex:none;text-decoration:none;padding:8px 12px;border-radius:999px;font-size:14px;font-weight:500;border:1px solid var(--line);background:var(--card);min-height:38px;display:flex;align-items:center;gap:6px}
+.nav a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nav a span{font-size:12px;opacity:.7}
+
+/* ---------- Page ---------- */
+main{padding:18px max(4vw,14px) 60px;max-width:1500px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.head h2{font-size:clamp(28px,5vw,40px);font-weight:800}
+.head p{margin:4px 0 0;color:var(--muted)}
+.btn{border:0;border-radius:8px;padding:0 16px;min-height:44px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.btn.danger{background:var(--claret);color:var(--card)}
+.btn:focus-visible,.link:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.link{border:0;background:none;padding:6px 0;color:var(--accent);font-weight:600;cursor:pointer;min-height:36px}
+.muted{color:var(--muted)}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.stat{background:var(--card);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-size:clamp(24px,4vw,34px);font-weight:800;line-height:1}
+.stat span{font-size:13px;color:var(--muted)}
+.stat.red b{color:var(--claret)}.stat.amb b{color:var(--amber)}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Overall board: wraps on wide screens, swipes sideways on phones */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;align-items:start}
+@media(max-width:700px){.board{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding-bottom:8px}.col{flex:0 0 86%;scroll-snap-align:start}}
+.col{background:var(--soft);border-radius:12px;padding:10px}
+.col h3{font-size:17px;display:flex;justify-content:space-between;align-items:center;padding:4px 4px 10px}
+.col h3 a{text-decoration:none}
+.col h3 a:hover{text-decoration:underline}
+.col h3 span{font-size:13px;color:var(--muted);font-weight:500}
+.empty-depts{margin-top:18px;font-size:14px;color:var(--muted)}
+.empty-depts a{margin-right:10px}
+
+/* Project card */
+.card{display:block;text-decoration:none;background:var(--card);border-radius:10px;padding:12px;margin-bottom:8px;border-left:4px solid var(--line)}
+.card.p1{border-left-color:var(--claret)}.card.p2{border-left-color:var(--amber)}.card.p3{border-left-color:var(--accent)}
+.card:hover{box-shadow:0 2px 10px #0002}
+.card h4{margin:0 0 4px;font-size:15px;font-weight:600;line-height:1.3}
+.path{font-size:12px;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--muted);margin-top:6px;align-items:center}
+.due.over{color:var(--claret);font-weight:600}.due.soon{color:var(--amber);font-weight:600}
+.bar{height:5px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+
+/* Status pills */
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;background:var(--line)}
+.pill.ip{background:var(--accent);color:var(--card)}
+.pill.oh{background:var(--amber);color:var(--card)}
+.pill.dn{background:transparent;border:1px solid var(--accent);color:var(--accent)}
+.pill.cx{background:transparent;border:1px solid var(--muted);color:var(--muted);text-decoration:line-through}
+
+/* Department view */
+.ws{margin-bottom:26px}
+.ws>h3{font-size:20px;font-weight:800;margin-bottom:10px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.sub{font-size:14px;font-weight:600;color:var(--muted);margin:14px 0 8px}
+.proj{background:var(--card);border-radius:10px;padding:14px;margin-bottom:10px}
+.proj-top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.proj-top a{font-weight:600;font-size:16px}
+.update{font-size:14px;margin:8px 0 0;padding:8px 10px;background:var(--soft);border-radius:6px}
+.closed{opacity:.55}
+
+/* Task rows */
+.tasks{list-style:none;margin:10px 0 0;padding:0}
+.task{display:flex;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.task input[type=checkbox]{width:22px;height:22px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.task .txt{flex:1;text-align:left;border:0;background:none;padding:0;cursor:pointer;white-space:pre-wrap;line-height:1.4}
+.task.done .txt{text-decoration:line-through;color:var(--muted)}
+.task .tm{font-size:12px;color:var(--muted);text-align:right;flex:none;max-width:40%}
+.step{display:inline-block;min-width:22px;font-size:12px;font-weight:700;color:var(--muted)}
+
+/* Project detail form */
+.form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:var(--card);padding:16px;border-radius:12px}
+.form .wide{grid-column:1/-1}
+@media(max-width:700px){.form{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+label input,label select,label textarea{display:block;width:100%;margin-top:4px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--soft);font-size:16px;color:var(--ink);font-weight:400}
+label textarea{min-height:80px;resize:vertical}
+label input:focus,label select:focus,label textarea:focus{outline:2px solid var(--accent)}
+.section{margin-top:26px}
+.section h3{font-size:20px;font-weight:800;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+
+/* Lists & backup */
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:800px){.cols2{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);padding:16px;border-radius:12px}
+.box h3{font-size:18px;margin-bottom:6px}
+.box textarea{min-height:200px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+
+/* Dialogs */
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,94vw);max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);box-shadow:0 20px 60px #0005}
+dialog::backdrop{background:#0006}
+dialog form{padding:18px;display:grid;gap:12px}
+dialog h3{font-size:20px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+
+/* Clickable stat numbers on the Overview */
+a.stat{text-decoration:none;color:inherit;border:1px solid transparent}
+a.stat:hover,a.stat:focus-visible{border-color:var(--accent);outline:none}
+a.stat span::after{content:' ›'}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;align-items:start}
+.cards .card{margin:0}
+
+/* Help (?) button and the quick intro */
+.brand h1{display:flex;align-items:center;gap:10px;white-space:nowrap}
+@media(max-width:600px){.brand{flex-wrap:wrap;row-gap:2px}.saved{font-size:12px}}
+.help{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font-weight:800;font-size:17px;line-height:1;padding:0;cursor:pointer;flex:none}
+.help:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.flow{display:grid;gap:0;margin:4px 0}
+.lv{background:var(--soft);border-left:4px solid var(--ink);padding:8px 12px;border-radius:0 8px 8px 0}
+.lv b{display:block;font-size:15px}.lv span{display:block;font-size:14px}.lv em{font-style:normal;font-size:13px;color:var(--muted)}
+.lv1{border-left-color:var(--accent)}.lv2{border-left:4px dashed var(--accent)}.lv3{border-left-color:var(--amber)}.lv4{border-left-color:var(--muted)}
+.arr{color:var(--muted);font-size:15px;line-height:1;padding:3px 0}
+dialog h4{margin:10px 0 0;font-size:16px}
+.where{display:grid;gap:8px}
+.where div{background:var(--soft);border-radius:8px;padding:8px 12px;font-size:14px}
+.where b{display:block;font-size:15px}
+dialog ul{margin:0;padding-left:20px;font-size:14px}dialog li{margin:3px 0}
+.loading{padding:40px 0;color:var(--muted)}
+input[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand"><h1><span id="appName">ZEBS Ops</span><button class="help" data-act="help" aria-label="How to use this app" title="How to use">?</button></h1><span class="saved" id="saved">Loading…</span></div>
+  <div class="qa">
+    <input id="qa" type="search" autocomplete="off" placeholder="Quick add: type e.g. “Finance Commission”" aria-label="Quick add">
+    <div class="qa-list" id="qaList" role="listbox"></div>
+  </div>
+  <nav class="nav" id="nav"></nav>
+</header>
+
+<main id="view"><p class="loading">Loading your tracker…</p></main>
+
+<dialog id="dlg"><form id="dlgForm"></form></dialog>
+<dialog id="ask"><form id="askForm"></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* =====================================================================
+   1. SETTINGS — safe to change
+   ===================================================================== */
+const STATUSES   = ['Not Started', 'In Progress', 'On Hold', 'Done', 'Cancelled'];
+const CLOSED     = ['Done', 'Cancelled'];          // these count as finished
+const PRIORITIES = { 1: 'High', 2: 'Medium', 3: 'Low' };
+const DUE_SOON_DAYS = 7;                           // orange "due soon" warning
+const NO_GROUP = 'General';
+const DEFAULT_APP_NAME = 'ZEBS Ops';               // shown until you set your own in Lists & backup                        // label for items with no workstream/sub-category
+
+const BACKUP_REMIND_DAYS = 7;                      // header turns red when your last backup is older than this
+
+/* =====================================================================
+   2. APP STATE — everything the screen shows comes from here
+   lists:    departments, workstreams, sub-categories, owners
+   projects: { id: {name, dept, ws, sub, owner, status, priority, due, update, notes, updated} }
+   tasks:    { id: {project, step, text, owner, status, due, notes} }
+   ===================================================================== */
+const S = { lists: { depts: [], ws: {}, subs: {}, owners: [] }, projects: {}, tasks: {}, ready: false, changedAt: null };
+let showClosed = false;
+
+/* =====================================================================
+   3. SMALL HELPERS
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => String(s || '').toLowerCase().replace(/[▶◆]/g, '').trim();
+const slug = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const isClosed = st => CLOSED.includes(st);
+const subKey = (d, w) => d + '|' + w;
+const appName = () => (S.lists.appName || '').trim() || DEFAULT_APP_NAME;
+const fileSafe = s => String(s).replace(/[^\p{L}\p{N} ._-]/gu, '').trim() || 'Tracker';
+
+function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function daysLeft(due) {
+  if (!due) return null;
+  const [y, m, d] = due.split('-').map(Number), t = new Date();
+  return Math.round((new Date(y, m - 1, d) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / 864e5);
+}
+function fmtDate(due) {
+  if (!due) return '';
+  const [y, m, d] = due.split('-').map(Number), dt = new Date(y, m - 1, d);
+  const o = { month: 'short', day: 'numeric' };
+  if (y !== new Date().getFullYear()) o.year = 'numeric';
+  return dt.toLocaleDateString(undefined, o);
+}
+/* Due date text, coloured red when overdue and orange when due soon */
+function dueHtml(due, status) {
+  if (!due) return '';
+  const n = daysLeft(due);
+  let cls = '', note = '';
+  if (!isClosed(status)) {
+    if (n < 0) { cls = 'over'; note = ` · ${-n}d late`; }
+    else if (n <= DUE_SOON_DAYS) { cls = 'soon'; note = n === 0 ? ' · today' : ` · ${n}d`; }
+  }
+  return `<span class="due ${cls}">Due ${esc(fmtDate(due))}${note}</span>`;
+}
+function pill(st) {
+  const c = { 'In Progress': 'ip', 'On Hold': 'oh', 'Done': 'dn', 'Cancelled': 'cx' }[st] || '';
+  return `<span class="pill ${c}">${esc(st || 'Not Started')}</span>`;
+}
+function options(list, current, blank) {
+  const all = [...list];
+  if (current && !all.includes(current)) all.push(current);   // keep an old value visible
+  return (blank !== undefined ? `<option value="">${esc(blank)}</option>` : '') +
+    all.map(v => `<option ${v === current ? 'selected' : ''} value="${esc(v)}">${esc(v)}</option>`).join('');
+}
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); }
+
+/* List lookups (include names still used by projects even if removed from Lists) */
+function allDepts() {
+  const out = [...S.lists.depts];
+  Object.values(S.projects).forEach(p => { if (p.dept && !out.includes(p.dept)) out.push(p.dept); });
+  return out;
+}
+const wsOf   = d => [...(S.lists.ws[d] || [])];
+const subsOf = (d, w) => [...(S.lists.subs[subKey(d, w)] || [])];
+const tasksOf = pid => Object.entries(S.tasks).filter(([, t]) => t.project === pid)
+  .sort(([, a], [, b]) => (a.step ?? 999) - (b.step ?? 999) || (a.due || '9').localeCompare(b.due || '9'));
+function progress(pid) {
+  const ts = tasksOf(pid).map(([, t]) => t).filter(t => t.status !== 'Cancelled');
+  return { done: ts.filter(t => t.status === 'Done').length, total: ts.length };
+}
+const byPriorityDue = ([, a], [, b]) => (a.priority || 2) - (b.priority || 2) || (a.due || '9').localeCompare(b.due || '9');
+
+/* =====================================================================
+   4. SAVING ON THIS DEVICE — data lives in this browser only
+   Every change is saved instantly in this browser. Nothing syncs by
+   itself: to move data between devices, Download backup on one and
+   Restore from file on the other (see section 11).
+   ===================================================================== */
+const STORE_KEY = 'zebs-ops-data';          // where the data is kept in the browser
+const BACKUP_KEY = 'zebs-ops-last-backup';  // when you last downloaded a backup
+let failed = '';
+const clone = v => JSON.parse(JSON.stringify(v));
+const fileBody = () => JSON.stringify({ app: 'zebs-ops', savedAt: S.changedAt || new Date().toISOString(), lists: S.lists, projects: S.projects, tasks: S.tasks }, null, 1);
+const fmtWhen = iso => iso ? new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'never';
+
+function persist(keepDate) {
+  if (!keepDate) S.changedAt = new Date().toISOString();
+  try { localStorage.setItem(STORE_KEY, fileBody()); failed = ''; }
+  catch { failed = 'Could not save on this device – download a backup now'; }
+  showSaved();
+}
+/* Top-right status: saved state plus a nudge when a backup is due */
+function showSaved() {
+  const el = $('saved');
+  if (failed) { el.className = 'saved bad'; el.textContent = failed; return; }
+  if (!S.ready) { el.textContent = ''; return; }
+  let last = null; try { last = localStorage.getItem(BACKUP_KEY); } catch { }
+  const days = last ? Math.floor((Date.now() - new Date(last)) / 864e5) : null;
+  const due = days === null || days >= BACKUP_REMIND_DAYS;
+  el.className = 'saved' + (due ? ' bad' : '');
+  el.innerHTML = due ? '<a href="#lists">Backup due</a>' : `Saved on this device · backup ${days === 0 ? 'today' : days + 'd ago'}`;
+}
+
+function change() { persist(); render(); }
+function saveProject(id, data) { S.projects[id] = { ...data }; change(); }
+function saveTask(id, data)    { S.tasks[id] = { ...data };    change(); }
+function deleteTask(id)        { delete S.tasks[id];           change(); }
+function deleteProject(id)     { tasksOf(id).forEach(([tid]) => delete S.tasks[tid]); delete S.projects[id]; change(); }
+function saveLists()           { change(); }
+
+/* Put a data file's contents into the app (no saving) */
+function load(d) {
+  S.lists = Object.assign({ depts: [], ws: {}, subs: {}, owners: [] }, d.lists || {});
+  S.projects = { ...(d.projects || {}) };
+  S.tasks = { ...(d.tasks || {}) };
+  S.changedAt = d.savedAt || null;
+  S.ready = true;
+}
+/* Replace everything (used by "Start empty", first-time import and Restore) */
+function replaceAll(d) { load(d); persist(true); render(); }   // keeps the file's own date
+
+/* =====================================================================
+   5. STARTING UP
+   ===================================================================== */
+function message(html) { $('nav').innerHTML = ''; $('saved').textContent = ''; $('view').innerHTML = `<div class="box" style="max-width:620px">${html}</div>`; }
+function start() {
+  try { navigator.storage?.persist?.(); } catch { }   // ask the browser not to clear this data
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(STORE_KEY)); } catch { }
+  if (!d || !d.lists) {
+    message(`<h3>Welcome</h3><p>New here? Tap the <b>?</b> at the top to see how it's organised. This device has no tracker data yet. Pick your <b>tracker-data.json</b> (or any backup file) to load it, or start with an empty tracker.</p>
+      <p class="muted" style="font-size:14px">On iPhone: Choose data file, then in Files tap Browse › OneDrive (needs the OneDrive app).</p>
+      <div class="row"><label class="btn" style="display:flex;align-items:center;color:var(--bg);font-size:16px">Choose data file<input type="file" id="firstImport" accept=".json,application/json" hidden></label>
+      <button class="btn ghost" data-act="startEmpty">Start empty</button></div>`);
+    return;
+  }
+  load(d); render(); showSaved();
+}
+// If the app is open in two tabs on the same device, keep them in step
+addEventListener('storage', e => { if (e.key === STORE_KEY && e.newValue) { try { load(JSON.parse(e.newValue)); render(); showSaved(); } catch { } } });
+
+/* =====================================================================
+   6. ROUTER — the part after # in the address picks the screen
+   #overview · #dept-finance · #project-p001 · #lists
+   ===================================================================== */
+let deferred = false;
+function render() {
+  // Don't redraw while you're typing in a field on the page; redraw when you leave it.
+  const a = document.activeElement;
+  if (a && $('view').contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== 'checkbox') { deferred = true; return; }
+  deferred = false;
+  if (!S.ready) return;
+  $('appName').textContent = appName(); document.title = appName();
+  const h = location.hash.slice(1);
+  renderNav(h);
+  if (h.startsWith('dept-')) renderDept(allDepts().find(d => slug(d) === h.slice(5)));
+  else if (h.startsWith('project-')) renderProject(h.slice(8));
+  else if (h === 'lists') renderLists();
+  else if (FILTERS[h]) renderFiltered(h);
+  else renderOverview();
+}
+$('view').addEventListener('focusout', () => setTimeout(() => { if (deferred) render(); }, 50));
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+
+function renderNav(h) {
+  const active = d => Object.values(S.projects).filter(p => p.dept === d && !isClosed(p.status)).length;
+  $('nav').innerHTML =
+    `<a href="#overview" class="${!h || h === 'overview' ? 'on' : ''}">Overview</a>` +
+    allDepts().map(d => `<a href="#dept-${slug(d)}" class="${h === 'dept-' + slug(d) ? 'on' : ''}">${esc(d)} <span>${active(d) || ''}</span></a>`).join('') +
+    `<a href="#lists" class="${h === 'lists' ? 'on' : ''}">Lists &amp; backup</a>`;
+  const on = $('nav').querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+
+/* =====================================================================
+   7. VIEWS
+   ===================================================================== */
+
+/* ---- 7a. OVERVIEW: one column per department, cards = active projects ---- */
+function projectCard(id, p, withDept) {
+  const pr = progress(id);
+  const path = [withDept && p.dept, p.ws, p.sub].filter(Boolean).join(' › ');
+  return `<a class="card p${p.priority || 2}" href="#project-${id}">
+    <h4>${esc(p.name)}</h4>
+    ${path ? `<div class="path">${esc(path)}</div>` : ''}
+    <div class="meta">${pill(p.status)}${p.owner ? `<span>${esc(p.owner)}</span>` : ''}${dueHtml(p.due, p.status)}</div>
+    ${pr.total ? `<div class="bar" title="${pr.done} of ${pr.total} tasks done"><i style="width:${Math.round(pr.done / pr.total * 100)}%"></i></div><div class="meta">${pr.done}/${pr.total} tasks done</div>` : ''}
+  </a>`;
+}
+function renderOverview() {
+  const act = Object.entries(S.projects).filter(([, p]) => !isClosed(p.status));
+  const overdue = act.filter(([, p]) => daysLeft(p.due) < 0).length;
+  const soon = act.filter(([, p]) => { const n = daysLeft(p.due); return n !== null && n >= 0 && n <= DUE_SOON_DAYS; }).length;
+  const openTasks = Object.values(S.tasks).filter(t => !isClosed(t.status)).length;
+  const cols = allDepts().map(d => [d, act.filter(([, p]) => p.dept === d).sort(byPriorityDue)]);
+  const full = cols.filter(([, ps]) => ps.length), empty = cols.filter(([, ps]) => !ps.length);
+  $('view').innerHTML = `
+    <div class="head"><div><h2>Overview</h2><p>Active projects by department, highest priority first.</p></div>
+      <div class="row" style="margin:0"><button class="btn ghost" data-act="export">Export to Excel</button>
+        <button class="btn" data-act="newProject">+ New project</button></div></div>
+    <div class="stats">
+      <a class="stat" href="#active"><b>${act.length}</b><span>Active projects</span></a>
+      <a class="stat red" href="#overdue"><b>${overdue}</b><span>Overdue</span></a>
+      <a class="stat amb" href="#due-soon"><b>${soon}</b><span>Due in ${DUE_SOON_DAYS} days</span></a>
+      <a class="stat" href="#open-tasks"><b>${openTasks}</b><span>Open tasks</span></a>
+    </div>
+    ${full.length ? `<div class="board">${full.map(([d, ps]) => `
+      <section class="col"><h3><a href="#dept-${slug(d)}">${esc(d)}</a><span>${ps.length}</span></h3>
+        ${ps.map(([id, p]) => projectCard(id, p)).join('')}
+      </section>`).join('')}</div>` : '<p class="loading">No active projects yet. Use the quick-add bar above to add one.</p>'}
+    ${empty.length ? `<p class="empty-depts">Nothing active in: ${empty.map(([d]) => `<a href="#dept-${slug(d)}">${esc(d)}</a>`).join('')}</p>` : ''}`;
+}
+
+/* ---- 7b. DEPARTMENT: workstream › sub-category › project › tasks ---- */
+function taskRow(id, t, showProject) {
+  const done = t.status === 'Done';
+  const bits = [t.owner && esc(t.owner), dueHtml(t.due, t.status), t.status !== 'Done' && t.status !== 'Not Started' && pill(t.status)].filter(Boolean);
+  return `<li class="task ${done ? 'done' : ''} ${t.status === 'Cancelled' ? 'closed' : ''}">
+    <input type="checkbox" ${done ? 'checked' : ''} data-act="toggleTask" data-id="${id}" aria-label="Mark done">
+    <button class="txt" data-act="editTask" data-id="${id}">${t.step != null && t.step !== '' ? `<span class="step">${esc(t.step)}.</span>` : ''}${esc(t.text)}${t.notes ? `<br><small class="muted">${esc(t.notes)}</small>` : ''}${showProject && S.projects[t.project] ? `<br><small class="muted">${esc(S.projects[t.project].dept)} › ${esc(S.projects[t.project].name)}</small>` : ''}</button>
+    <span class="tm">${bits.join('<br>')}</span>
+  </li>`;
+}
+function renderDept(dept) {
+  if (!dept) { location.hash = 'overview'; return; }
+  const ps = Object.entries(S.projects).filter(([, p]) => p.dept === dept);
+  const visible = ps.filter(([, p]) => showClosed || !isClosed(p.status));
+  // Group: workstream -> sub-category -> projects. Listed workstreams first, in list order.
+  const wsOrder = [...wsOf(dept)];
+  visible.forEach(([, p]) => { const w = p.ws || NO_GROUP; if (!wsOrder.includes(w)) wsOrder.push(w); });
+  const groups = wsOrder.map(w => [w, visible.filter(([, p]) => (p.ws || NO_GROUP) === w)]).filter(([, g]) => g.length);
+  const closedCount = ps.length - ps.filter(([, p]) => !isClosed(p.status)).length;
+
+  const projBlock = ([id, p]) => {
+    const ts = tasksOf(id).filter(([, t]) => showClosed || !isClosed(t.status));
+    const hidden = tasksOf(id).length - ts.length;
+    return `<article class="proj ${isClosed(p.status) ? 'closed' : ''}">
+      <div class="proj-top"><a href="#project-${id}">${esc(p.name)}</a>${pill(p.status)}</div>
+      <div class="meta"><span>P${p.priority || 2} ${esc(PRIORITIES[p.priority || 2])}</span>${p.owner ? `<span>${esc(p.owner)}</span>` : ''}${dueHtml(p.due, p.status)}</div>
+      ${p.update ? `<p class="update">${esc(p.update)}</p>` : ''}
+      ${ts.length ? `<ul class="tasks">${ts.map(([tid, t]) => taskRow(tid, t)).join('')}</ul>` : ''}
+      <div class="row"><button class="link" data-act="newTask" data-id="${id}">+ Add task</button>
+        ${hidden ? `<span class="muted" style="font-size:13px;align-self:center">${hidden} finished task${hidden > 1 ? 's' : ''} hidden</span>` : ''}</div>
+    </article>`;
+  };
+  $('view').innerHTML = `
+    <div class="head"><div><h2>${esc(dept)}</h2>
+      <p>${ps.length - closedCount} active project${ps.length - closedCount === 1 ? '' : 's'}${closedCount ? ` · ${closedCount} finished` : ''}</p></div>
+      <div class="row" style="margin:0">
+        <button class="btn ghost" data-act="toggleClosed">${showClosed ? 'Hide finished' : 'Show finished'}</button>
+        <button class="btn ghost" data-act="export" data-dept="${esc(dept)}">Export to Excel</button>
+        <button class="btn" data-act="newProject" data-dept="${esc(dept)}">+ New project</button></div></div>
+    ${groups.length ? groups.map(([w, g]) => {
+      const subOrder = ['', ...subsOf(dept, w)];
+      g.forEach(([, p]) => { if (!subOrder.includes(p.sub || '')) subOrder.push(p.sub); });
+      return `<section class="ws"><h3>${esc(w)}</h3>${subOrder.map(s => {
+        const sg = g.filter(([, p]) => (p.sub || '') === s).sort(byPriorityDue);
+        return sg.length ? (s ? `<div class="sub">${esc(w)} › ${esc(s)}</div>` : '') + sg.map(projBlock).join('') : '';
+      }).join('')}</section>`;
+    }).join('') : '<p class="loading">No active projects in this department.</p>'}`;
+}
+
+/* ---- 7c. PROJECT DETAIL: edit fields (they save as you leave each one) + tasks ---- */
+function renderProject(id) {
+  const p = S.projects[id];
+  if (!p) { $('view').innerHTML = '<p class="loading">This project was deleted. <a href="#overview">Back to overview</a></p>'; return; }
+  const pr = progress(id);
+  $('view').innerHTML = `
+    <p style="margin:0 0 6px"><a href="#dept-${slug(p.dept)}" class="link">‹ ${esc(p.dept || 'Back')}</a></p>
+    <div class="head"><div><h2>${esc(p.name)}</h2>
+      <p>${esc([p.dept, p.ws, p.sub].filter(Boolean).join(' › '))}${p.updated ? ` · updated ${esc(fmtDate(p.updated))}` : ''}</p></div>${pill(p.status)}</div>
+    <div class="form" id="pform" data-id="${id}">
+      <label class="wide">Project name<input name="name" value="${esc(p.name)}"></label>
+      <label>Department<select name="dept">${options(allDepts(), p.dept)}</select></label>
+      <label>Workstream<select name="ws">${options(wsOf(p.dept), p.ws, '— none —')}</select></label>
+      <label>Sub-category<select name="sub">${options(subsOf(p.dept, p.ws), p.sub, '— none —')}</select></label>
+      <label>Owner<select name="owner">${options(S.lists.owners, p.owner, '— none —')}</select></label>
+      <label>Status<select name="status">${options(STATUSES, p.status)}</select></label>
+      <label>Priority<select name="priority">${[1, 2, 3].map(n => `<option value="${n}" ${n == (p.priority || 2) ? 'selected' : ''}>${n} · ${PRIORITIES[n]}</option>`).join('')}</select></label>
+      <label>Due date<input type="date" name="due" value="${esc(p.due)}"></label>
+      <label class="wide">Latest update / next step<textarea name="update">${esc(p.update)}</textarea></label>
+      <label class="wide">Notes<textarea name="notes">${esc(p.notes)}</textarea></label>
+    </div>
+    <section class="section">
+      <h3><span>Tasks <span class="muted" style="font-size:15px;font-weight:500">${pr.done} of ${pr.total} done</span></span>
+        <button class="btn" data-act="newTask" data-id="${id}">+ Add task</button></h3>
+      ${pr.total ? `<div class="bar" style="margin-bottom:10px"><i style="width:${Math.round(pr.done / pr.total * 100)}%"></i></div>` : ''}
+      <div class="box">${tasksOf(id).length ? `<ul class="tasks" style="margin:0">${tasksOf(id).map(([tid, t]) => taskRow(tid, t)).join('')}</ul>` : '<p class="muted" style="margin:0">No tasks yet.</p>'}</div>
+    </section>
+    <div class="row" style="margin-top:30px"><button class="btn danger" data-act="deleteProject" data-id="${id}">Delete project</button></div>`;
+}
+/* Auto-save a project field when you change it */
+$('view').addEventListener('change', e => {
+  const f = e.target.closest('#pform'); if (!f || !e.target.name) return;
+  const id = f.dataset.id, p = { ...S.projects[id] }, k = e.target.name;
+  p[k] = k === 'priority' ? Number(e.target.value) : e.target.value.trim();
+  if (k === 'name' && !p.name) { toast('A project needs a name'); return; }
+  if (k === 'dept') { p.ws = ''; p.sub = ''; }
+  if (k === 'ws') p.sub = '';
+  p.updated = today();
+  if (e.target.tagName === 'SELECT') e.target.blur();   // so the screen can refresh straight away
+  saveProject(id, p);
+});
+
+/* ---- 7d. LISTS & BACKUP ---- */
+let listDept = '', listWs = '', editDept = '';
+function renderLists() {
+  const L = S.lists;
+  editDept = allDepts().includes(editDept) ? editDept : allDepts()[0] || '';
+  listDept = L.depts.includes(listDept) ? listDept : L.depts[0] || '';
+  const wsList = wsOf(listDept);
+  listWs = wsList.includes(listWs) ? listWs : wsList[0] || '';
+  $('view').innerHTML = `
+    <div class="head"><div><h2>Lists &amp; backup</h2><p>One item per line. To rename or remove a department that has projects, use “Rename or delete a department” below so its projects move with it.</p></div></div>
+    <div class="box" style="margin-bottom:16px"><h3>App name</h3>
+      <div class="grid2" style="align-items:end"><label>Shown at the top of every screen<input id="lName" value="${esc(appName())}" maxlength="40"></label>
+        <button class="btn" data-act="saveName">Save name</button></div></div>
+    <div class="cols2">
+      <div class="box"><h3>Departments</h3><label>Order here is the order on the board<textarea id="lDepts">${esc(L.depts.join('\n'))}</textarea></label>
+        <div class="row"><button class="btn" data-act="saveDepts">Save departments</button></div></div>
+      <div class="box"><h3>Owners</h3><label>People and vendors you assign work to<textarea id="lOwners">${esc(L.owners.join('\n'))}</textarea></label>
+        <div class="row"><button class="btn" data-act="saveOwners">Save owners</button></div></div>
+      <div class="box"><h3>Workstreams</h3>
+        <label>Department<select id="lWsDept">${options(L.depts, listDept)}</select></label>
+        <label style="margin-top:10px">Workstreams in ${esc(listDept)}<textarea id="lWs">${esc(wsList.join('\n'))}</textarea></label>
+        <div class="row"><button class="btn" data-act="saveWs">Save workstreams</button></div></div>
+      <div class="box"><h3>Sub-categories</h3>
+        <label>Workstream in ${esc(listDept)}<select id="lSubWs">${options(wsList, listWs)}</select></label>
+        <label style="margin-top:10px">Sub-categories (optional)<textarea id="lSubs">${esc(subsOf(listDept, listWs).join('\n'))}</textarea></label>
+        <div class="row"><button class="btn" data-act="saveSubs">Save sub-categories</button></div></div>
+    </div>
+    <div class="box section"><h3>Rename or delete a department</h3>
+      <div class="grid2"><label>Department<select id="dSel">${options(allDepts(), editDept)}</select></label>
+        <p class="muted" style="margin:22px 0 0;font-size:14px">${deptCounts(editDept)}</p></div>
+      <div class="grid2" style="margin-top:12px;align-items:end"><label>New name<input id="dNew" value="${esc(editDept)}"></label>
+        <button class="btn" data-act="renameDept">Rename</button></div>
+      <p class="muted" style="font-size:13px;margin:6px 0 0">Renaming to an existing department's name merges the two.</p>
+      <div class="grid2" style="margin-top:14px;align-items:end"><label>When deleting, its projects should
+        <select id="dMove"><option value="">be deleted too (with their tasks)</option>${allDepts().filter(d => d !== editDept).map(d => `<option value="${esc(d)}">move to ${esc(d)}</option>`).join('')}</select></label>
+        <button class="btn danger" data-act="deleteDept">Delete department</button></div>
+    </div>
+    <div class="box section"><h3>Backups &amp; moving between devices</h3>
+      <p class="muted" style="margin:0">Your data is saved in this browser on this device only (last change ${esc(fmtWhen(S.changedAt))}). To keep it safe, or to move it to your other device: <b>Download backup</b> and save the file in OneDrive, then on the other device use <b>Restore from file</b> and pick it from OneDrive. Restore replaces everything on that device.</p>
+      <div class="row"><button class="btn" data-act="download">Download backup</button>
+        <button class="btn ghost" data-act="copy">Copy backup text</button>
+        <label class="btn ghost" style="display:flex;align-items:center;color:var(--ink);font-size:16px">Restore from file<input type="file" id="restore" accept=".json,application/json" hidden></label></div>
+      <p class="muted" id="backupMsg" style="font-size:14px"></p></div>`;
+}
+const lines = id => [...new Set($(id).value.split('\n').map(s => s.trim()).filter(Boolean))];
+$('view').addEventListener('change', e => {
+  if (e.target.id === 'dSel') { editDept = e.target.value; e.target.blur(); render(); }
+  if (e.target.id === 'lWsDept') { listDept = e.target.value; e.target.blur(); render(); }
+  if (e.target.id === 'lSubWs') { listWs = e.target.value; e.target.blur(); render(); }
+  if (e.target.id === 'restore' && e.target.files[0]) restoreBackup(e.target.files[0]);
+});
+
+/* ---- 7e. FILTERED LISTS: what you get when you tap a number on the Overview ---- */
+const byDue = ([, a], [, b]) => (a.due || '9').localeCompare(b.due || '9') || (a.priority || 2) - (b.priority || 2);
+const FILTERS = {
+  'active':     { title: 'Active projects', kind: 'projects', test: p => !isClosed(p.status) },
+  'overdue':    { title: 'Overdue projects', kind: 'projects', test: p => !isClosed(p.status) && daysLeft(p.due) < 0 },
+  'due-soon':   { title: `Projects due in the next ${DUE_SOON_DAYS} days`, kind: 'projects', test: p => { const n = daysLeft(p.due); return !isClosed(p.status) && n !== null && n >= 0 && n <= DUE_SOON_DAYS; } },
+  'open-tasks': { title: 'Open tasks', kind: 'tasks', test: t => !isClosed(t.status) && S.projects[t.project] },
+};
+function renderFiltered(key) {
+  const f = FILTERS[key];
+  const items = Object.entries(f.kind === 'projects' ? S.projects : S.tasks).filter(([, x]) => f.test(x)).sort(byDue);
+  const body = !items.length ? '<p class="loading">Nothing here right now.</p>'
+    : f.kind === 'projects' ? `<div class="cards">${items.map(([id, p]) => projectCard(id, p, true)).join('')}</div>`
+    : `<div class="box"><ul class="tasks" style="margin:0">${items.map(([id, t]) => taskRow(id, t, true)).join('')}</ul></div>`;
+  $('view').innerHTML = `
+    <p style="margin:0 0 6px"><a href="#overview" class="link">‹ Overview</a></p>
+    <div class="head"><div><h2>${esc(f.title)}</h2><p>${items.length} ${f.kind === 'projects' ? 'project' : 'task'}${items.length === 1 ? '' : 's'}, soonest due first${f.kind === 'tasks' ? '. Tap a task to edit it' : ''}.</p></div></div>
+    ${body}`;
+}
+
+/* =====================================================================
+   8. BUTTON CLICKS — every button has data-act="something"
+   ===================================================================== */
+const actions = {
+  newProject: b => projectForm({ dept: b.dataset.dept || '' }),
+  newTask: b => taskForm(b.dataset.id),
+  editTask: b => taskForm(S.tasks[b.dataset.id].project, b.dataset.id),
+  toggleTask: b => { const t = { ...S.tasks[b.dataset.id] }; t.status = b.checked ? 'Done' : 'Not Started'; saveTask(b.dataset.id, t); },
+  toggleClosed: () => { showClosed = !showClosed; render(); },
+  deleteProject: async b => {
+    const p = S.projects[b.dataset.id];
+    if (await ask(`Delete “${p.name}” and its ${tasksOf(b.dataset.id).length} tasks? This can't be undone.`, 'Delete')) {
+      const d = p.dept; deleteProject(b.dataset.id); location.hash = 'dept-' + slug(d);
+    }
+  },
+  saveDepts: () => { S.lists.depts = lines('lDepts'); saveLists(); toast('Departments saved'); },
+  saveOwners: () => { S.lists.owners = lines('lOwners').sort((a, b) => a.localeCompare(b)); saveLists(); toast('Owners saved'); },
+  saveWs: () => { if (!listDept) return; S.lists.ws[listDept] = lines('lWs'); saveLists(); toast('Workstreams saved'); },
+  saveName: () => { S.lists.appName = $('lName').value.trim(); saveLists(); toast('Name saved'); },
+  help: () => showHelp(),
+  export: b => exportForm(b.dataset.dept || ''),
+  renameDept: async () => {
+    const to = $('dNew').value.trim(), from = editDept;
+    if (!from || !to || to === from) { toast('Type a new name first'); return; }
+    const merging = allDepts().includes(to);
+    if (!await ask(merging ? `Merge “${from}” into “${to}”? Its projects, workstreams and sub-categories move to “${to}”.` : `Rename “${from}” to “${to}”? Its projects move with it.`, merging ? 'Merge' : 'Rename')) return;
+    moveDept(from, to); editDept = to; change(); toast(merging ? 'Departments merged' : 'Department renamed');
+  },
+  deleteDept: async () => {
+    const d = editDept, to = $('dMove').value; if (!d) return;
+    const ps = Object.keys(S.projects).filter(id => S.projects[id].dept === d);
+    const nt = ps.reduce((n, id) => n + tasksOf(id).length, 0);
+    const what = !ps.length ? `Delete “${d}”? It has no projects.` : to ? `Delete “${d}” and move its ${ps.length} projects to “${to}”?` : `Delete “${d}” and its ${ps.length} projects and ${nt} tasks? This can't be undone (unless you restore a backup).`;
+    if (!await ask(what, 'Delete')) return;
+    if (to) moveDept(d, to);
+    else {
+      ps.forEach(id => { tasksOf(id).forEach(([tid]) => delete S.tasks[tid]); delete S.projects[id]; });
+      S.lists.depts = S.lists.depts.filter(x => x !== d); delete S.lists.ws[d];
+      Object.keys(S.lists.subs).forEach(k => { if (k.startsWith(d + '|')) delete S.lists.subs[k]; });
+    }
+    editDept = ''; change(); toast('Department deleted');
+  },
+  saveSubs: () => { if (!listWs) return; S.lists.subs[subKey(listDept, listWs)] = lines('lSubs'); saveLists(); toast('Sub-categories saved'); },
+  download: downloadBackup,
+  startEmpty: () => { replaceAll({}); location.hash = 'lists'; render(); },
+  copy: async () => { try { await navigator.clipboard.writeText(backupText()); markBackedUp(); toast('Backup copied'); } catch { toast('Copy was blocked by the browser'); } },
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.tagName !== 'INPUT') e.preventDefault();
+  actions[b.dataset.act]?.(b);
+});
+
+/* =====================================================================
+   9. QUICK ADD — type words like "Finance Commission Client"
+   It matches department › workstream › sub-category in order. Words left
+   over become a new category or the new project's name.
+   ===================================================================== */
+const wordMatch = (tok, text) => { const n = norm(text); return n.split(/[^a-z0-9&]+/).some(w => w.startsWith(tok)) || (tok.length >= 4 && n.includes(tok)); };
+function parsePath(raw) {
+  const path = []; let i = 0;
+  for (let lv = 0; lv < 3 && i < raw.length; lv++) {
+    const opts = lv === 0 ? allDepts() : lv === 1 ? wsOf(path[0]) : subsOf(path[0], path[1]);
+    let best = null, bestN = 0;
+    for (const o of opts) { let n = 0; while (i + n < raw.length && wordMatch(norm(raw[i + n]), o)) n++; if (n > bestN) { best = o; bestN = n; } }
+    if (!best) break;
+    path.push(best); i += bestN;
+  }
+  return { path, rest: raw.slice(i).join(' ') };
+}
+const LEVEL = ['department', 'workstream', 'sub-category'];
+function suggestions(q) {
+  const raw = q.split(/[\s›>\/]+/).filter(Boolean); if (!raw.length) return [];
+  const toks = raw.map(norm), out = [];
+  const { path, rest } = parsePath(raw);
+  const P = a => a.join(' › ');
+  if (path.length) {
+    if (rest) {
+      out.push({ kind: 'project', path, name: rest, title: `New project “${rest}”`, sub: `in ${P(path)}` });
+      if (path.length < 3) out.push({ kind: 'create', path, name: rest, title: `Create ${LEVEL[path.length]} “${rest}”`, sub: `under ${P(path)}, then add a project there` });
+    } else {
+      out.push({ kind: 'project', path, title: `New project in ${P(path)}`, sub: 'Add a project here' });
+      const kids = path.length === 1 ? wsOf(path[0]) : path.length === 2 ? subsOf(path[0], path[1]) : [];
+      kids.slice(0, 4).forEach(k => out.push({ kind: 'project', path: [...path, k], title: `New project in ${P([...path, k])}`, sub: 'Add a project here' }));
+    }
+  } else {
+    // No department matched: search every category path for the words
+    const cats = [];
+    allDepts().forEach(d => { cats.push([d]); wsOf(d).forEach(w => { cats.push([d, w]); subsOf(d, w).forEach(s => cats.push([d, w, s])); }); });
+    cats.filter(c => toks.every(t => c.some(seg => wordMatch(t, seg)))).slice(0, 4)
+      .forEach(c => out.push({ kind: 'project', path: c, title: `New project in ${P(c)}`, sub: 'Add a project here' }));
+  }
+  // Existing projects whose name or category matches all the words -> add a task
+  Object.entries(S.projects).filter(([, p]) => !isClosed(p.status))
+    .filter(([, p]) => toks.every(t => [p.name, p.dept, p.ws, p.sub].some(f => f && wordMatch(t, f))))
+    .slice(0, 5).forEach(([id, p]) => out.push({ kind: 'task', id, title: `Add task to “${p.name}”`, sub: [p.dept, p.ws, p.sub].filter(Boolean).join(' › ') }));
+  if (!path.length) out.push({ kind: 'create', path: [], name: q.trim(), title: `Create department “${q.trim()}”`, sub: 'Adds a new department, then a project in it' });
+  return out.slice(0, 8);
+}
+let sugg = [];
+function showSuggestions() {
+  const q = $('qa').value; sugg = suggestions(q);
+  const list = $('qaList');
+  list.innerHTML = q.trim() ? (sugg.map((s, i) => `<button type="button" data-i="${i}">${esc(s.title)}<small>${esc(s.sub)}</small></button>`).join('') || '<div class="qa-hint">No matches</div>')
+    : '<div class="qa-hint">Type a department and workstream, e.g. “Finance Commission”, or part of a project name to add a task.</div>';
+  list.classList.add('open');
+}
+function pick(s) {
+  $('qa').value = ''; $('qaList').classList.remove('open'); $('qa').blur();
+  if (s.kind === 'task') return taskForm(s.id);
+  let path = s.path;
+  if (s.kind === 'create') {
+    const L = S.lists, [d, w] = path;
+    if (path.length === 0) { if (!L.depts.includes(s.name)) L.depts.push(s.name); }
+    else if (path.length === 1) { (L.ws[d] = L.ws[d] || []).includes(s.name) || L.ws[d].push(s.name); }
+    else { const k = subKey(d, w); (L.subs[k] = L.subs[k] || []).includes(s.name) || L.subs[k].push(s.name); }
+    saveLists(); toast(`Created ${LEVEL[path.length]} “${s.name}”`);
+    path = [...path, s.name];
+  }
+  projectForm({ dept: path[0] || '', ws: path[1] || '', sub: path[2] || '', name: s.kind === 'project' ? s.name || '' : '' });
+}
+$('qa').addEventListener('input', showSuggestions);
+$('qa').addEventListener('focus', showSuggestions);
+$('qa').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && sugg[0]) { e.preventDefault(); pick(sugg[0]); }
+  if (e.key === 'Escape') { $('qaList').classList.remove('open'); $('qa').blur(); }
+  if (e.key === 'ArrowDown') { e.preventDefault(); $('qaList').querySelector('button')?.focus(); }
+});
+$('qaList').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) pick(sugg[b.dataset.i]); });
+$('qaList').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); document.activeElement.nextElementSibling?.focus(); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); (document.activeElement.previousElementSibling || $('qa')).focus(); }
+});
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.qa')) $('qaList').classList.remove('open'); });
+
+/* =====================================================================
+   10. POP-UP FORMS — new project, add/edit task, confirm
+   ===================================================================== */
+function projectForm(pre) {
+  const f = $('dlgForm');
+  const draw = v => {
+    f.innerHTML = `<h3>New project</h3>
+      <label>Project name<input name="name" required value="${esc(v.name || '')}"></label>
+      <label>Department<select name="dept">${options(allDepts(), v.dept, '— choose —')}</select></label>
+      <div class="grid2"><label>Workstream<select name="ws">${options(wsOf(v.dept), v.ws, '— none —')}</select></label>
+        <label>Sub-category<select name="sub">${options(subsOf(v.dept, v.ws), v.sub, '— none —')}</select></label></div>
+      <div class="grid2"><label>Owner<select name="owner">${options(S.lists.owners, v.owner, '— none —')}</select></label>
+        <label>Status<select name="status">${options(STATUSES, v.status || 'Not Started')}</select></label></div>
+      <div class="grid2"><label>Priority<select name="priority">${[1, 2, 3].map(n => `<option value="${n}" ${n == (v.priority || 2) ? 'selected' : ''}>${n} · ${PRIORITIES[n]}</option>`).join('')}</select></label>
+        <label>Due date<input type="date" name="due" value="${esc(v.due || '')}"></label></div>
+      <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Add project</button></div>`;
+  };
+  const read = () => Object.fromEntries(new FormData(f));
+  draw(pre);
+  f.onchange = e => { if (e.target.name === 'dept' || e.target.name === 'ws') { const v = read(); if (e.target.name === 'dept') v.ws = ''; v.sub = ''; draw(v); f.querySelector(`[name=${e.target.name}]`).focus(); } };
+  f.onsubmit = e => {
+    e.preventDefault();
+    const v = read(); if (!v.name.trim()) return;
+    if (!v.dept) { toast('Pick a department'); return; }
+    const id = newId('p');
+    saveProject(id, { name: v.name.trim(), dept: v.dept, ws: v.ws, sub: v.sub, owner: v.owner, status: v.status, priority: Number(v.priority), due: v.due, update: '', notes: '', updated: today() });
+    $('dlg').close(); toast('Project added'); location.hash = 'project-' + id;
+  };
+  $('dlg').showModal();
+  if (!pre.name) f.querySelector('[name=name]').focus();
+}
+function taskForm(pid, tid) {
+  const t = tid ? S.tasks[tid] : { status: 'Not Started', owner: S.projects[pid]?.owner || '' };
+  const f = $('dlgForm');
+  f.innerHTML = `<h3>${tid ? 'Edit task' : 'New task'}</h3><p class="muted" style="margin:-6px 0 0">${S.projects[pid] ? `<a href="#project-${pid}" data-close>${esc(S.projects[pid].name)} ›</a>` : ''}</p>
+    <label>Task<textarea name="text" required>${esc(t.text || '')}</textarea></label>
+    <div class="grid2"><label>Owner<select name="owner">${options(S.lists.owners, t.owner, '— none —')}</select></label>
+      <label>Status<select name="status">${options(STATUSES, t.status)}</select></label></div>
+    <div class="grid2"><label>Due date<input type="date" name="due" value="${esc(t.due || '')}"></label>
+      <label>Step # (optional order)<input type="number" min="1" name="step" value="${esc(t.step ?? '')}"></label></div>
+    <label>Notes<textarea name="notes">${esc(t.notes || '')}</textarea></label>
+    <div class="row" style="justify-content:space-between">
+      ${tid ? '<button type="button" class="btn danger" data-del>Delete</button>' : '<span></span>'}
+      <span class="row" style="margin:0"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">${tid ? 'Save' : 'Add task'}</button></span></div>`;
+  f.onchange = null;
+  f.onsubmit = e => {
+    e.preventDefault();
+    const v = Object.fromEntries(new FormData(f)); if (!v.text.trim()) return;
+    saveTask(tid || newId('t'), { project: pid, text: v.text.trim(), owner: v.owner, status: v.status, due: v.due, step: v.step === '' ? null : Number(v.step), notes: v.notes.trim() });
+    if (S.projects[pid]) saveProject(pid, { ...S.projects[pid], updated: today() });
+    $('dlg').close(); toast(tid ? 'Task saved' : 'Task added');
+  };
+  const del = f.querySelector('[data-del]');
+  if (del) del.onclick = () => { deleteTask(tid); $('dlg').close(); toast('Task deleted'); };
+  $('dlg').showModal();
+  if (!tid) f.querySelector('[name=text]').focus();
+}
+$('dlg').addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target === $('dlg')) $('dlg').close(); });
+
+/* A yes/no box (the browser's own confirm() is blocked on this page) */
+function ask(msg, ok) {
+  return new Promise(res => {
+    const f = $('askForm');
+    f.innerHTML = `<h3>Are you sure?</h3><p style="margin:0">${esc(msg)}</p>
+      <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" value="no">Cancel</button><button type="button" class="btn danger" value="yes">${esc(ok)}</button></div>`;
+    f.onclick = e => { const b = e.target.closest('button'); if (!b) return; $('ask').close(); res(b.value === 'yes'); };
+    $('ask').onclose = () => res(false);
+    $('ask').showModal();
+  });
+}
+
+/* =====================================================================
+   11. DEPARTMENT RENAME / MERGE
+   Moves everything from one department name to another: its place in
+   the list, workstreams, sub-categories and projects. If the new name
+   already exists, the two are merged.
+   ===================================================================== */
+function moveDept(from, to) {
+  const L = S.lists;
+  const at = L.depts.indexOf(from);
+  if (L.depts.includes(to)) L.depts = L.depts.filter(x => x !== from);
+  else if (at >= 0) L.depts[at] = to; else L.depts.push(to);
+  const merge = (a, b) => [...(a || []), ...(b || []).filter(x => !(a || []).includes(x))];
+  L.ws[to] = merge(L.ws[to], L.ws[from]); delete L.ws[from];
+  Object.keys(L.subs).forEach(k => {
+    if (!k.startsWith(from + '|')) return;
+    const nk = to + k.slice(from.length);
+    L.subs[nk] = merge(L.subs[nk], L.subs[k]); delete L.subs[k];
+  });
+  Object.values(S.projects).forEach(p => { if (p.dept === from) { p.dept = to; p.updated = today(); } });
+}
+function deptCounts(d) {
+  const ps = Object.entries(S.projects).filter(([, p]) => p.dept === d);
+  const act = ps.filter(([, p]) => !isClosed(p.status)).length;
+  const nt = ps.reduce((n, [id]) => n + tasksOf(id).length, 0);
+  return `${act} active and ${ps.length - act} finished projects · ${nt} tasks`;
+}
+
+/* =====================================================================
+   12. EXPORT TO EXCEL
+   Uses the free SheetJS library, loaded only when you export (so the
+   app still opens offline). Makes one .xlsx with two sheets:
+   Projects and Tasks. Columns are listed in projectCols / taskCols.
+   ===================================================================== */
+const XLSX_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+const XLSX_SRI = 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw';
+function loadXlsx() {
+  if (window.XLSX) return Promise.resolve();
+  return new Promise((ok, fail) => {
+    const sc = document.createElement('script');
+    sc.src = XLSX_URL; sc.integrity = XLSX_SRI; sc.crossOrigin = 'anonymous';
+    sc.onload = ok; sc.onerror = () => fail(new Error('Could not load the Excel tool – check your internet connection'));
+    document.head.appendChild(sc);
+  });
+}
+const xDate = d => { if (!d) return ''; const [y, m, dd] = d.split('-').map(Number); return new Date(y, m - 1, dd); };
+// [column title, width, value]
+const projectCols = [
+  ['Department', 18, (id, p) => p.dept], ['Workstream', 18, (id, p) => p.ws], ['Sub-category', 16, (id, p) => p.sub],
+  ['Project', 40, (id, p) => p.name], ['Owner', 18, (id, p) => p.owner], ['Status', 12, (id, p) => p.status],
+  ['Priority', 9, (id, p) => p.priority || 2], ['Due date', 12, (id, p) => xDate(p.due)],
+  ['Days left', 9, (id, p) => isClosed(p.status) || !p.due ? '' : daysLeft(p.due)],
+  ['Tasks done', 11, id => { const r = progress(id); return r.total ? `${r.done} of ${r.total}` : ''; }],
+  ['Latest update / next step', 50, (id, p) => p.update], ['Notes', 40, (id, p) => p.notes], ['Last updated', 12, (id, p) => xDate(p.updated)],
+];
+const taskCols = [
+  ['Department', 18, (t, p) => p.dept], ['Workstream', 18, (t, p) => p.ws], ['Sub-category', 16, (t, p) => p.sub],
+  ['Project', 36, (t, p) => p.name], ['Step', 6, t => t.step ?? ''], ['Task', 60, t => t.text], ['Owner', 18, t => t.owner],
+  ['Status', 12, t => t.status], ['Due date', 12, t => xDate(t.due)], ['Notes', 40, t => t.notes],
+];
+async function exportExcel(dept, withFinished) {
+  await loadXlsx();
+  const order = allDepts();
+  const ps = Object.entries(S.projects)
+    .filter(([, p]) => (!dept || p.dept === dept) && (withFinished || !isClosed(p.status)))
+    .sort(([, a], [, b]) => order.indexOf(a.dept) - order.indexOf(b.dept) || (a.ws || '').localeCompare(b.ws || '') ||
+      (a.sub || '').localeCompare(b.sub || '') || (a.priority || 2) - (b.priority || 2) || (a.due || '9').localeCompare(b.due || '9'));
+  const pRows = ps.map(([id, p]) => projectCols.map(c => c[2](id, p)));
+  const tRows = ps.flatMap(([id, p]) => tasksOf(id).filter(([, t]) => withFinished || !isClosed(t.status)).map(([, t]) => taskCols.map(c => c[2](t, p))));
+  const wb = XLSX.utils.book_new();
+  const sheet = (cols, rows, name) => {
+    const ws = XLSX.utils.aoa_to_sheet([cols.map(c => c[0]), ...rows], { cellDates: true, dateNF: 'yyyy-mm-dd' });
+    ws['!cols'] = cols.map(c => ({ wch: c[1] }));
+    if (rows.length) ws['!autofilter'] = { ref: ws['!ref'] };
+    XLSX.utils.book_append_sheet(wb, ws, name);
+  };
+  sheet(projectCols, pRows, 'Projects');
+  sheet(taskCols, tRows, 'Tasks');
+  const label = (dept || 'All departments').replace(/[^\p{L}\p{N} ._-]/gu, '').trim();
+  XLSX.writeFile(wb, `${fileSafe(appName())} - ${label} - ${today()}.xlsx`);
+  return { p: pRows.length, t: tRows.length };
+}
+function exportForm(dept) {
+  const f = $('dlgForm');
+  f.innerHTML = `<h3>Export to Excel</h3>
+    <label>What to export<select name="dept"><option value="">Entire planner (all departments)</option>${options(allDepts(), dept)}</select></label>
+    <label style="display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" name="all" style="width:22px;height:22px;min-height:0;margin:0"> Include finished projects and tasks (Done, Cancelled)</label>
+    <p class="muted" style="margin:0;font-size:14px">You'll get one Excel file with a Projects sheet and a Tasks sheet.</p>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Download Excel file</button></div>`;
+  f.onchange = null;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const v = new FormData(f), btn = f.querySelector('button:not([type=button])');
+    btn.disabled = true; btn.textContent = 'Preparing…';
+    try { const n = await exportExcel(v.get('dept'), v.get('all') === 'on'); $('dlg').close(); toast(`Exported ${n.p} projects and ${n.t} tasks`); }
+    catch (err) { toast(err.message); btn.disabled = false; btn.textContent = 'Download Excel file'; }
+  };
+  $('dlg').showModal();
+}
+
+/* =====================================================================
+   13. QUICK INTRO — the "?" button. Edit the wording in HELP_LEVELS,
+   HELP_SCREENS and HELP_TIPS below.
+   ===================================================================== */
+const HELP_LEVELS = [   // [name, what it is, example]
+  ['Department', 'A major area of the business', 'Finance'],
+  ['Workstream', 'A topic inside a department', 'Commissions'],
+  ['Sub-category (optional)', 'A finer grouping, only when you need one', 'Client'],
+  ['Project', 'A piece of work with an owner, status, priority and due date', 'Commission Reconciliation'],
+  ['Task', 'The steps that get a project done; tick them off as you go', 'Pull the client list'],
+];
+const HELP_SCREENS = [
+  ['Overview', 'The big picture: one column per department with its active projects. Tap a number at the top to see that list.'],
+  ['Department tabs', 'One department in detail: its workstreams, sub-categories, projects and their tasks.'],
+  ['Project page', 'Everything about one project. Change any field and it saves; add, edit or tick off tasks.'],
+  ['Lists & backup', 'Edit departments, workstreams, owners and the app name; back up, restore, rename or delete departments.'],
+];
+const HELP_TIPS = [
+  'Quick add: type words like “Finance Commission” and pick where the new project or task should go.',
+  'Tap the box next to a task to mark it done.',
+  'Coloured edges show priority: red = high, orange = medium, blue = low.',
+  'Download a backup to OneDrive regularly; it’s also how you move data to your other device.',
+];
+function showHelp() {
+  const f = $('dlgForm');
+  f.onchange = null;
+  f.onsubmit = e => { e.preventDefault(); $('dlg').close(); };
+  f.innerHTML = `<h3 tabindex="-1" style="outline:none">How ${esc(appName())} is organised</h3>
+    <p class="muted" style="margin:0">Work is filed in five levels, from the big picture down to the small details.</p>
+    <div class="flow" role="list">${HELP_LEVELS.map(([n, d, ex], i) => `
+      <div class="lv lv${i}" role="listitem" style="margin-left:${i * 16}px"><b>${i + 1}. ${esc(n)}</b><span>${esc(d)}</span><em>e.g. ${esc(ex)}</em></div>
+      ${i < HELP_LEVELS.length - 1 ? `<div class="arr" aria-hidden="true" style="margin-left:${i * 16 + 22}px">↓ contains</div>` : ''}`).join('')}
+    </div>
+    <h4>Where to find things</h4>
+    <div class="where">${HELP_SCREENS.map(([n, d]) => `<div><b>${esc(n)}</b>${esc(d)}</div>`).join('')}</div>
+    <h4>Quick tips</h4>
+    <ul>${HELP_TIPS.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+    <div class="row" style="justify-content:flex-end"><button class="btn">Got it</button></div>`;
+  $('dlg').showModal();
+  f.querySelector('h3').focus(); $('dlg').scrollTop = 0;   // open at the top, on the diagram
+}
+
+/* =====================================================================
+   14. BACKUP — how data moves between devices (via OneDrive)
+   ===================================================================== */
+const backupText = () => fileBody();
+function markBackedUp() { try { localStorage.setItem(BACKUP_KEY, new Date().toISOString()); } catch { } showSaved(); }
+function downloadBackup() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([backupText()], { type: 'application/json' }));
+  a.download = `${fileSafe(appName())} backup ${today()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  markBackedUp(); toast('Backup downloaded – save it to OneDrive');
+}
+async function readBackupFile(file) {
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { toast('That file is not a tracker backup'); return null; }
+  if (!data || !data.lists || !data.projects || !data.tasks) { toast('That file is not a tracker backup'); return null; }
+  return data;
+}
+async function restoreBackup(file) {
+  const data = await readBackupFile(file); if (!data) return;
+  const newer = S.changedAt && data.savedAt && S.changedAt > data.savedAt;
+  const msg = `Replace everything on this device with this backup (${Object.keys(data.projects).length} projects, ${Object.keys(data.tasks).length} tasks, saved ${fmtWhen(data.savedAt)})?` +
+    (newer ? ` Warning: this device has newer changes (${fmtWhen(S.changedAt)}) that will be lost.` : '');
+  if (!await ask(msg, 'Restore')) return;
+  replaceAll(data); toast('Backup restored');
+}
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'firstImport' || !e.target.files[0]) return;
+  const data = await readBackupFile(e.target.files[0]);
+  if (data) { replaceAll(data); markBackedUp(); location.hash = 'overview'; render(); toast('Data loaded'); }
+});
+
+start();
+}
+</script>
+</body>
+</html>
