@@ -258,10 +258,37 @@ a.linkbtn{display:flex;align-items:center;text-decoration:none}
 .fa button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;font-size:13px;white-space:nowrap;cursor:pointer;min-height:34px}
 .fa button.on{background:color-mix(in srgb,#f2b705 22%,var(--card));border-color:#d9a400}
 @media(max-width:600px){.fi{grid-template-columns:auto minmax(0,1fr);gap:10px;padding:12px}.fi .fa{grid-column:2;flex-direction:row;justify-content:flex-start}
-  .next{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 10px}.next small{grid-column:2;margin:0;padding:0;white-space:normal}}
+  .next{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 10px}.next small{grid-column:2;margin:0;padding:0;white-space:normal}.next.none{display:block}}
 .more{margin-top:14px;text-align:center}
 .parked{margin-top:22px;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px 16px}
 .parked summary{font-weight:700;cursor:pointer}.parked li{margin:6px 0;color:var(--muted)}.parked a{color:var(--ink)}
+.setup{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:14px;margin-top:6px}.setup h4{margin:0;font-size:17px}.setup .row{margin:0}
+.setup.other{gap:6px;margin-top:18px}
+.setupwarn{margin:0;background:color-mix(in srgb,var(--claret) 10%,var(--card));border:1px solid color-mix(in srgb,var(--claret) 35%,var(--line));color:var(--ink);border-radius:10px;padding:10px 12px;font-size:14px}
+.getstart{margin-bottom:14px}.getstart h3{margin:0 0 6px}.getstart ol{margin:0;padding-left:22px;display:grid;gap:6px}
+.today{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--claret);border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.today h3{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px}.today h3 span{font-size:12px;background:var(--claret);color:#fff;border-radius:999px;padding:1px 8px}
+.trow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 0 9px 10px;border-top:1px solid var(--line);border-left:3px solid var(--dc);margin-left:-4px}
+.trow input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--accent)}
+.trow small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.trow small a{color:inherit}
+.tr-r{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.tr-r .link{min-height:0;padding:0;font-size:12px}
+.urg,.due0{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap;background:color-mix(in srgb,var(--claret) 14%,var(--card));color:var(--claret)}
+.due0{background:color-mix(in srgb,var(--amber) 16%,var(--card));color:var(--amber)}
+.urgbox{background:color-mix(in srgb,var(--claret) 6%,var(--card));border:1px solid color-mix(in srgb,var(--claret) 25%,var(--line));border-radius:10px;padding:9px 12px;font-size:14px}
+.task .tx{flex:1;min-width:0}.task .tx .txt{width:100%}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}.lnk{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:3px 9px 3px 7px;border-radius:8px;background:color-mix(in srgb,var(--accent) 10%,var(--card));color:var(--accent);text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lnk:hover{text-decoration:underline}.lnk svg{width:14px;height:14px;flex:none}
+.plinks{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}.plinks .links{margin:0}.plinks .link{min-height:0;padding:0 4px;font-size:13px}
+.dsum{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}.dsum>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:110px}
+.dsum b{display:block;font-size:26px;line-height:1.1}.dsum span{font-size:13px;color:var(--muted)}.dsum .dd{border-left:4px solid var(--dc)}
+.drange{margin:-4px 0 14px}.drange label{max-width:190px}
+.dgrp{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--dc);border-radius:14px;padding:12px 16px;margin-bottom:12px}
+.dgrp h3{margin:0 0 6px;font-size:17px;display:flex;align-items:center;gap:8px}
+.dproj{padding:8px 0;border-top:1px solid var(--line)}.dph{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dph a{text-decoration:none}.dph a:hover{text-decoration:underline}
+.fin{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,#1f6b40 14%,var(--card));color:light-dark(#1f6b40,#7fd3a0)}
+.dproj ul{list-style:none;margin:6px 0 0;padding:0}.dproj li{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:6px;align-items:baseline;padding:3px 0;font-size:14px}
+.dproj li small{color:var(--muted);font-size:12px;white-space:nowrap}.ck{color:light-dark(#1f6b40,#7fd3a0);font-weight:700}
+@media(max-width:600px){.trow{grid-template-columns:auto minmax(0,1fr)}.tr-r{grid-column:2;flex-direction:row;align-items:center}}
 .follow{background:color-mix(in srgb,var(--amber) 10%,var(--card));border:1px solid color-mix(in srgb,var(--amber) 40%,var(--line));border-radius:14px;padding:12px 16px;margin-bottom:14px}
 .follow h3{font-size:16px;margin:0 0 6px;color:var(--amber)}
 .frow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
@@ -447,6 +474,41 @@ function badge(d, big, look) {
 }
 /* Dates: add days or months to a yyyy-mm-dd date */
 function addDays(d, n) { const [y, m, dd] = (d || today()).split('-').map(Number), x = new Date(y, m - 1, dd + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+/* SharePoint / OneDrive links. Each project and task can hold a few: [{title, url}]. Only https links are kept. */
+const LINK_KINDS = { x: 'Excel file', w: 'Word document', p: 'PowerPoint', b: 'PDF', f: 'Folder', o: 'OneNote', i: 'Picture', v: 'Video', u: 'File' };
+function linkTitle(url) {   // a readable name made from the link itself
+  let x; try { x = new URL(url); } catch { return url; }
+  const dec = v => { try { return decodeURIComponent(v); } catch { return v; } };
+  const last = v => dec(v).split('/').filter(Boolean).pop() || '';
+  const q = x.searchParams.get('file') || x.searchParams.get('id') || x.searchParams.get('RootFolder');
+  if (q) return last(q);
+  const m = x.pathname.match(/^\/:([a-z]):\/([a-z])\/(?:(?:sites|teams|personal)\/)?([^/]+)?/i);
+  if (m && m[2] !== 'r') return `${LINK_KINDS[m[1].toLowerCase()] || 'Shared link'}${m[3] ? ' · ' + dec(m[3]) : ''}`;   // a "copy link" share: no file name inside it
+  const seg = last(x.pathname);
+  return seg && !/\.aspx$/i.test(seg) ? seg : (x.hostname.includes('sharepoint') ? 'SharePoint link' : x.hostname);
+}
+/* The links box: one link per line. Anything typed before the link becomes its name. */
+function parseLinks(text) {
+  return (text || '').split('\n').map(line => { const m = line.match(/https:\/\/\S+/i); if (!m) return null;
+    const name = line.slice(0, m.index).replace(/[\s:|–-]+$/, '').trim();
+    return { title: name || linkTitle(m[0]), url: m[0] }; }).filter(Boolean);
+}
+function linksText(links) { return (links || []).map(l => (l.title && l.title !== linkTitle(l.url) ? l.title + ' ' : '') + l.url).join('\n'); }
+function linksHtml(links, cls = '') {
+  return (links || []).length ? `<span class="links ${cls}">${links.map(l => /^https:\/\//i.test(l.url) ? `<a class="lnk" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.url)}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.8 2.8 0 014 4L11 8.5M9 11.5l-1.2 1.2a2.8 2.8 0 01-4-4L5 7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>${esc(l.title || linkTitle(l.url))}</a>` : '').join('')}</span>` : '';
+}
+/* When was a finished item finished? Recorded from this version on; older ones are estimated. */
+function doneOn(x, p) { return x.done ? { d: x.done, est: false } : { d: (p ? x.due || p.updated : x.updated || x.due) || '', est: true }; }   // task: its due date · project: its last update
+const PERIODS = [['week', 'This week'], ['lastweek', 'Last week'], ['month', 'This month'], ['lastmonth', 'Last month'], ['quarter', 'This quarter'], ['lastquarter', 'Last quarter'], ['year', 'This year'], ['custom', 'Pick dates']];
+function periodRange(k, from, to) {
+  const t = today(), [y, m] = t.split('-').map(Number), mon = addDays(t, -((new Date(y, m - 1, +t.slice(8)).getDay() + 6) % 7));
+  const mStart = (yy, mm) => { const x = new Date(yy, mm - 1, 1); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-01'; };
+  const qm = Math.floor((m - 1) / 3) * 3 + 1;
+  const r = { week: [mon, addDays(mon, 6)], lastweek: [addDays(mon, -7), addDays(mon, -1)], month: [mStart(y, m), addDays(mStart(y, m + 1), -1)],
+    lastmonth: [mStart(y, m - 1), addDays(mStart(y, m), -1)], quarter: [mStart(y, qm), addDays(mStart(y, qm + 3), -1)],
+    lastquarter: [mStart(y, qm - 3), addDays(mStart(y, qm), -1)], year: [y + '-01-01', y + '-12-31'], custom: [from || mon, to || t] }[k];
+  return r;
+}
 function addMonths(d, n) { const [y, m, dd] = (d || today()).split('-').map(Number), last = new Date(y, m - 1 + n + 1, 0).getDate(), x = new Date(y, m - 1 + n, Math.min(dd, last)); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
 const nextDate = (d, repeat) => repeat === 'Weekly' ? addDays(d, 7) : addMonths(d, REPEATS[repeat] || 12);
 const snoozed = p => p.snooze && p.snooze > today();
@@ -501,11 +563,12 @@ function saveLists()           { change(); }
 function completeTask(id, done = true) {
   const t = { ...S.tasks[id] }, was = t.status;
   t.status = done ? 'Done' : 'Not Started';
-  if (done) { t.waitOn = ''; t.followUp = ''; }
+  t.done = done ? (was === 'Done' && t.done) || today() : '';   // remember the day it was finished
+  if (done) { t.waitOn = ''; t.followUp = ''; t.urgent = false; }
   S.tasks[id] = t;
   if (done && was !== 'Done' && t.repeat) {
     const due = nextDate(t.due || today(), t.repeat);
-    S.tasks[newId('t')] = { ...t, status: 'Not Started', due, waitOn: '', followUp: '' };
+    S.tasks[newId('t')] = { ...t, status: 'Not Started', due, waitOn: '', followUp: '', done: '', urgent: false };
     toast(`Done – next “${t.text.split('\n')[0].slice(0, 40)}” added for ${fmtDate(due)}`);
   }
   if (S.projects[t.project]) S.projects[t.project] = { ...S.projects[t.project], updated: today() };
@@ -516,8 +579,8 @@ function repeatProject(id) {
   const p = S.projects[id], due = nextDate(p.due || today(), p.repeat), nid = newId('p');
   let name = p.name;
   if (p.due && due.slice(0, 4) !== p.due.slice(0, 4) && name.includes(p.due.slice(0, 4))) name = name.split(p.due.slice(0, 4)).join(due.slice(0, 4));   // "2026 Holiday Gifting" → "2027 Holiday Gifting"
-  S.projects[nid] = { ...p, name, status: 'Not Started', due, update: '', log: [], snooze: '', updated: today() };
-  tasksOf(id).forEach(([, t]) => { if (t.status === 'Cancelled') return; S.tasks[newId('t')] = { ...t, project: nid, status: 'Not Started', due: t.due ? nextDate(t.due, p.repeat) : '', waitOn: '', followUp: '' }; });
+  S.projects[nid] = { ...p, name, status: 'Not Started', due, update: '', log: [], snooze: '', done: '', updated: today() };
+  tasksOf(id).forEach(([, t]) => { if (t.status === 'Cancelled') return; S.tasks[newId('t')] = { ...t, project: nid, status: 'Not Started', due: t.due ? nextDate(t.due, p.repeat) : '', waitOn: '', followUp: '', done: '', urgent: false }; });
   return nid;
 }
 /* Keep a dated history of "Latest update" instead of overwriting it */
@@ -550,11 +613,22 @@ function start() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(STORE_KEY)); } catch { }
   if (!d || !d.lists) {
-    message(`<h3>Welcome</h3><p>New here? Tap the <b>?</b> at the top to see how it's organised. This device has no tracker data yet. Pick your <b>tracker-data.json</b> (or any backup file) to load it, or start with an empty tracker.</p>
-      <p class="muted" style="font-size:14px">On iPhone: Choose data file, then in Files tap Browse › OneDrive (needs the OneDrive app).</p>
-      <div class="row"><label class="btn" style="display:flex;align-items:center;color:var(--bg);font-size:16px">Choose data file<input type="file" id="firstImport" accept=".json,application/json" hidden></label>
-      <button class="btn ghost" data-act="startEmpty">Start empty</button></div>
-      ${CAN_LINK ? '<p class="muted" style="font-size:14px;margin-top:16px">On this computer you can instead link your OneDrive folder, so every change saves there automatically:</p><button class="btn ghost" data-act="linkFolder">Link OneDrive folder</button>' : ''}`);
+    message(`<h3>Welcome</h3><p style="margin-top:0">This tracker keeps your projects in this browser and, on a computer, in a file in <b>your own</b> OneDrive folder. Nobody else sees it.</p>
+      <form id="setupForm" class="setup" onsubmit="return false">
+        <h4>Set up a new tracker</h4>
+        <p id="setupWarn" class="setupwarn" role="alert" hidden></p>
+        <label>Name your tracker<input name="sName" maxlength="40" placeholder="e.g. Mandy's Ops"><span class="hint">Shown at the top and on your emails and exports.</span></label>
+        <label>Your name<input name="sMe" maxlength="40" placeholder="e.g. Mandy"><span class="hint">Added to your list of owners.</span></label>
+        <label>Departments <span class="muted" style="font-weight:400">(optional, one per line)</span><textarea name="sDepts" rows="3" placeholder="Finance&#10;People&#10;Operations"></textarea>
+          <span class="hint">You can add, rename and colour them later in Lists &amp; backup.</span></label>
+        ${CAN_LINK ? `<div class="row"><button type="button" class="btn" data-act="setupNew" data-where="folder">Create and save to my OneDrive folder</button><button type="button" class="btn ghost" data-act="setupNew" data-where="browser">Just this browser for now</button></div>
+          <p class="hint" style="margin:0">Pick an <b>empty folder of your own</b> in OneDrive, e.g. Documents › Ops Tracker. The tracker creates <b>${LINKED_FILE}</b> there and saves every change to it.</p>`
+          : '<div class="row"><button type="button" class="btn" data-act="setupNew" data-where="browser">Create my tracker</button></div><p class="hint" style="margin:0">To save to OneDrive automatically, set up on a computer in Chrome or Edge.</p>'}
+      </form>
+      <div class="setup other"><h4>Already have a tracker?</h4>
+        <div class="row" style="margin:0"><label class="btn ghost" style="display:flex;align-items:center;font-size:16px">Open a data file<input type="file" id="firstImport" accept=".json,application/json" hidden></label>
+        ${CAN_LINK ? '<button class="btn ghost" data-act="linkFolder">Link my OneDrive folder</button>' : ''}</div>
+        <p class="hint" style="margin:6px 0 0">Your ${LINKED_FILE} or any backup. On iPhone: Open a data file, then in Files tap Browse › OneDrive.</p></div>`);
     return;
   }
   load(d); render(); showSaved();
@@ -572,7 +646,7 @@ addEventListener('storage', e => { if (e.key === STORE_KEY && e.newValue) { try 
 
 /* =====================================================================
    6. ROUTER — the part after # in the address picks the screen
-   #focus (home) · #overview · #insights · #dept-finance · #project-p001 · #search/words · #lists
+   #focus (home) · #overview · #done · #insights · #dept-finance · #project-p001 · #search/words · #lists
    ===================================================================== */
 let deferred = false;
 function render() {
@@ -588,6 +662,7 @@ function render() {
   if (h.startsWith('dept-')) renderDept(allDepts().find(d => slug(d) === h.slice(5)));
   else if (h.startsWith('search/')) renderSearch(h.slice(7));
   else if (h === 'overview') renderOverview();
+  else if (h === 'done') renderDone();
   else if (h.startsWith('project-')) renderProject(h.slice(8));
   else if (h === 'lists') renderLists();
   else if (h === 'insights') renderInsights();
@@ -604,6 +679,7 @@ function renderNav(h) {
   $('nav').innerHTML =
     `<a href="#focus" class="${!h || h === 'focus' ? 'on' : ''}">Focus</a>` +
     `<a href="#overview" class="${h === 'overview' ? 'on' : ''}">Overview</a>` +
+    `<a href="#done" class="${h === 'done' ? 'on' : ''}">Done</a>` +
     `<a href="#insights" class="${h === 'insights' || h.startsWith('list/') ? 'on' : ''}">Insights</a>` +
     allDepts().map(d => `<a href="#dept-${slug(d)}" class="${h === 'dept-' + slug(d) ? 'on' : ''}"><i class="ndot" style="background:${deptLook(d).colour}"></i>${esc(d)} <span>${active(d) || ''}</span></a>`).join('') +
     `<a href="#lists" class="${h === 'lists' ? 'on' : ''}">Lists &amp; backup</a>`;
@@ -655,10 +731,10 @@ function renderOverview() {
 function taskRow(id, t, showProject) {
   const done = t.status === 'Done';
   const wait = t.waitOn && !isClosed(t.status) ? `<span class="waiting ${followUpDue(t) ? 'due' : ''}">Waiting on ${esc(t.waitOn)}${t.followUp ? ` · follow up ${esc(fmtDate(t.followUp))}` : ''}</span>` : '';
-  const bits = [t.owner && esc(t.owner), dueHtml(t.due, t.status), wait, t.repeat && !isClosed(t.status) && `<span class="rep">Repeats ${esc(t.repeat.toLowerCase())}</span>`, t.status !== 'Done' && t.status !== 'Not Started' && pill(t.status)].filter(Boolean);
+  const bits = [t.urgent && !isClosed(t.status) && '<span class="urg">Do today</span>', t.owner && esc(t.owner), dueHtml(t.due, t.status), wait, t.repeat && !isClosed(t.status) && `<span class="rep">Repeats ${esc(t.repeat.toLowerCase())}</span>`, t.status !== 'Done' && t.status !== 'Not Started' && pill(t.status)].filter(Boolean);
   return `<li class="task ${done ? 'done' : ''} ${t.status === 'Cancelled' ? 'closed' : ''}">
     <input type="checkbox" ${done ? 'checked' : ''} data-act="toggleTask" data-id="${id}" aria-label="Mark done">
-    <button class="txt" data-act="editTask" data-id="${id}">${t.step != null && t.step !== '' ? `<span class="step">${esc(t.step)}.</span>` : ''}${esc(t.text)}${t.notes ? `<br><small class="muted">${esc(t.notes)}</small>` : ''}${showProject && S.projects[t.project] ? `<br><small class="muted">${esc(S.projects[t.project].dept)} › ${esc(S.projects[t.project].name)}</small>` : ''}</button>
+    <div class="tx"><button class="txt" data-act="editTask" data-id="${id}">${t.step != null && t.step !== '' ? `<span class="step">${esc(t.step)}.</span>` : ''}${esc(t.text)}${t.notes ? `<br><small class="muted">${esc(t.notes)}</small>` : ''}${showProject && S.projects[t.project] ? `<br><small class="muted">${esc(S.projects[t.project].dept)} › ${esc(S.projects[t.project].name)}</small>` : ''}</button>${linksHtml(t.links)}</div>
     <span class="tm">${bits.join('<br>')}</span>
   </li>`;
 }
@@ -714,7 +790,8 @@ function renderProject(id) {
   $('view').innerHTML = `
     <p style="margin:0 0 6px"><a href="#dept-${slug(p.dept)}" class="link">‹ ${esc(p.dept || 'Back')}</a></p>
     <div class="head"><div><h2>${p.icon ? `<span class="picon">${esc(p.icon)}</span>` : ''}${esc(p.name)}</h2>
-      <p>${esc([p.dept, p.ws, p.sub].filter(Boolean).join(' › '))}${p.updated ? ` · updated ${esc(fmtDate(p.updated))}` : ''} · ${pill(p.status)}${snoozed(p) ? ` · snoozed until ${esc(fmtDate(p.snooze))}` : ''}</p></div>
+      <p>${esc([p.dept, p.ws, p.sub].filter(Boolean).join(' › '))}${p.updated ? ` · updated ${esc(fmtDate(p.updated))}` : ''} · ${pill(p.status)}${snoozed(p) ? ` · snoozed until ${esc(fmtDate(p.snooze))}` : ''}${p.status === 'Done' && p.done ? ` · finished ${esc(fmtDate(p.done))}` : ''}</p>
+      <div class="plinks">${linksHtml(p.links)}<button class="link" data-act="editLinks" data-id="${id}">${(p.links || []).length ? 'Edit links' : '+ Add SharePoint link'}</button></div></div>
       <div class="row" style="margin:0">
         <button class="btn ghost ${p.star ? 'starred' : ''}" data-act="star" data-id="${id}" aria-pressed="${!!p.star}">${p.star ? '★ Starred' : '☆ Star'}</button>
         <button class="btn ghost" data-act="snooze" data-id="${id}">${snoozed(p) ? 'Unsnooze' : 'Snooze…'}</button>
@@ -754,6 +831,7 @@ $('view').addEventListener('change', e => {
   if (k === 'dept') { p.ws = ''; p.sub = ''; }
   if (k === 'ws') p.sub = '';
   if (k === 'update') p.log = logUpdate(p, p.update);
+  if (k === 'status') p.done = p.status === 'Done' ? was.done || today() : '';
   p.updated = today();
   if (e.target.tagName === 'SELECT') e.target.blur();   // so the screen can refresh straight away
   S.projects[id] = p;
@@ -985,6 +1063,8 @@ function rankFocus() {
 }
 function renderFocus() {
   const { live, picked, parked, total } = rankFocus(), shown = focusAll ? live : picked, more = live.length - picked.length;
+  const tday = today(), todays = Object.entries(S.tasks).filter(([, t]) => !isClosed(t.status) && (t.urgent || t.due === tday) && S.projects[t.project] && !isClosed(S.projects[t.project].status))
+    .sort(([, a], [, b]) => !!b.urgent - !!a.urgent || (a.step ?? 999) - (b.step ?? 999));
   const follow = Object.entries(S.tasks).filter(([, t]) => followUpDue(t) && S.projects[t.project] && !isClosed(S.projects[t.project].status)).sort(([, a], [, b]) => a.followUp.localeCompare(b.followUp));
   const item = (x, i) => { const t = x.nt && x.nt[1], tid = x.nt && x.nt[0];
     return `<article class="fi" style="--dc:${deptLook(x.p.dept).colour}"><span class="num">${i + 1}</span>
@@ -997,15 +1077,104 @@ function renderFocus() {
           : `<div class="next none">No open tasks. <button class="link" data-act="newTask" data-id="${x.id}" style="min-height:0;padding:0">+ Add next step</button></div>`}</div>
       <div class="fa"><button class="${x.p.star ? 'on' : ''}" data-act="star" data-id="${x.id}" aria-pressed="${!!x.p.star}">${x.p.star ? '★ Starred' : '☆ Star'}</button><button data-act="snooze" data-id="${x.id}">Snooze…</button></div></article>`; };
   $('view').innerHTML = `
-    <div class="head"><div><h2>Focus</h2><p>${picked.length ? `Your top <b>${picked.length}</b> right now, from <b>${total}</b> active projects: overdue first, then due soon, high priority and anything gone quiet. Starred projects always show.` : `Nothing urgent right now across your ${total} active projects.`}</p></div>
+    <div class="head"><div><h2>Focus</h2><p>${todays.length ? `<b>${todays.length}</b> for today, then y` : ''}${picked.length ? `${todays.length ? 'our' : 'Your'} top <b>${picked.length}</b> right now, from <b>${total}</b> active projects: overdue first, then due soon, high priority and anything gone quiet. Starred projects always show.` : (total ? `Nothing urgent right now across your ${total} active projects.` : 'No projects yet.')}</p></div>
       <div class="row" style="margin:0"><button class="btn ghost" data-act="emailPick">Email…</button><a class="btn ghost linkbtn" href="#overview">Full board</a></div></div>
+    ${todays.length ? `<section class="today"><h3>Today <span>${todays.length}</span></h3>${todays.map(([tid, t]) => { const p = S.projects[t.project]; return `<div class="trow" style="--dc:${deptLook(p.dept).colour}">
+        <input type="checkbox" data-act="toggleTask" data-id="${tid}" aria-label="Mark “${esc(firstLine(t.text))}” done">
+        <span><button class="ntxt" data-act="editTask" data-id="${tid}"><b>${esc(firstLine(t.text))}</b></button>${linksHtml(t.links)}
+          <small><a href="#project-${t.project}">${esc(p.name)}</a> · ${esc(p.dept)}${t.owner ? ' · ' + esc(t.owner) : ''}</small></span>
+        <span class="tr-r">${t.urgent ? '<span class="urg">Do today</span>' : '<span class="due0">Due today</span>'}${t.urgent ? `<button class="link" data-act="notToday" data-id="${tid}">Not today</button>` : ''}</span></div>`; }).join('')}</section>` : ''}
     ${follow.length ? `<section class="follow"><h3>Follow-ups due (${follow.length})</h3>${follow.map(([tid, t]) => `<div class="frow">
         <span><b>Follow up with ${esc(t.waitOn)}</b>: <button class="ntxt" data-act="editTask" data-id="${tid}">${esc(t.text.split('\n')[0])}</button>
           <small>${esc(S.projects[t.project].name)} · since ${esc(fmtDate(t.followUp))}</small></span>
         <span class="row" style="margin:0"><button class="btn ghost sm" data-act="laterFollow" data-id="${tid}">Remind me in a week</button><button class="btn ghost sm" data-act="doneWaiting" data-id="${tid}">No longer waiting</button></span></div>`).join('')}</section>` : ''}
-    <div class="fx">${shown.map(item).join('') || '<p class="loading">Nothing needs you right now. Everything is on track.</p>'}</div>
+    ${Object.keys(S.projects).length ? '' : `<section class="box getstart"><h3>Getting started</h3><ol>
+      <li><b>Add your first project:</b> click <b>+ Add</b> at the top and type a department name${S.lists.depts.length ? `, e.g. “${esc(S.lists.depts[0])}”` : ''}. A new name gives you a “Create” choice, so departments and workstreams are made as you go.</li>
+      <li><b>Add tasks</b> on the project page. Tick <b>Do today</b> on anything urgent and it shows at the top of this screen.</li>
+      <li><b>Lists &amp; backup</b> holds your departments, workstreams and owners${folder && folderOK ? '' : ', and the button to link a OneDrive folder so every change saves there'}.</li></ol>
+      <p class="muted" style="margin:6px 0 0">Press <b>?</b> at the top any time for the full guide.</p></section>`}
+    <div class="fx">${shown.map(item).join('') || (Object.keys(S.projects).length ? '<p class="loading">Nothing needs you right now. Everything is on track.</p>' : '')}</div>
     ${more > 0 || focusAll ? `<div class="more"><button class="btn ghost" data-act="focusAll">${focusAll ? `Show just the top ${picked.length}` : `Show ${more} more`}</button></div>` : ''}
     ${parked.length ? `<details class="parked"><summary>Parked (${parked.length}): on hold or snoozed, out of the way until you need them</summary><ul>${parked.map(([id, p]) => `<li><a href="#project-${id}">${esc(p.name)}</a> · ${snoozed(p) ? `snoozed until ${esc(fmtDate(p.snooze))} <button class="link" data-act="unsnooze" data-id="${id}" style="min-height:0;padding:0 0 0 6px">Unsnooze</button>` : 'On Hold'}</li>`).join('')}</ul></details>` : ''}`;
+}
+
+/* ---- 7i. DONE: what you finished in a week, month, quarter, year or your own dates ---- */
+let donePeriod = 'week', doneFrom = '', doneTo = '';
+function doneData() {
+  const [from, to] = periodRange(donePeriod, doneFrom, doneTo), inR = d => d && d >= from && d <= to;
+  const label = donePeriod === 'custom' ? `between ${fmtDate(from)} and ${fmtDate(to)}` : PERIODS.find(x => x[0] === donePeriod)[1];
+  const tasks = Object.entries(S.tasks).filter(([, t]) => t.status === 'Done' && S.projects[t.project]).map(([id, t]) => ({ id, t, p: S.projects[t.project], ...doneOn(t, S.projects[t.project]) })).filter(x => inR(x.d));
+  const projs = Object.entries(S.projects).filter(([, p]) => p.status === 'Done').map(([id, p]) => ({ id, p, ...doneOn(p) })).filter(x => inR(x.d));
+  const pids = [...new Set([...projs.map(x => x.id), ...tasks.map(x => x.t.project)])], order = allDepts();
+  const groups = order.map(dept => [dept, pids.filter(id => S.projects[id].dept === dept).sort((a, b) => S.projects[a].name.localeCompare(S.projects[b].name))
+    .map(id => ({ id, p: S.projects[id], fin: projs.find(x => x.id === id), tasks: tasks.filter(x => x.t.project === id).sort((a, b) => a.d.localeCompare(b.d)) }))]).filter(([, g]) => g.length);
+  return { from, to, label, lower: donePeriod === 'custom' ? label : label.toLowerCase(), tasks, projs, groups, est: [...tasks, ...projs].some(x => x.est) };
+}
+function renderDone() {
+  const d = doneData(), chip = ([v, l]) => `<button class="fchip ${v === donePeriod ? 'on' : ''}" data-act="donePeriod" data-v="${v}" aria-pressed="${v === donePeriod}">${l}</button>`;
+  $('view').innerHTML = `
+    <div class="head"><div><h2>Done</h2><p>What you finished: <b>${esc(d.lower)}</b>${donePeriod === 'custom' ? '' : ` (${esc(fmtDate(d.from))} to ${esc(fmtDate(d.to))})`}.</p></div>
+      <div class="row" style="margin:0"><button class="btn ghost" data-act="doneExport" ${d.tasks.length + d.projs.length ? '' : 'disabled'}>Export to Excel</button>
+        <button class="btn ghost" data-act="donePrint" ${d.tasks.length + d.projs.length ? '' : 'disabled'}>Print / PDF</button>
+        <button class="btn" data-act="doneEmail" ${d.tasks.length + d.projs.length ? '' : 'disabled'}>Email…</button></div></div>
+    <div class="chips">${PERIODS.map(chip).join('')}</div>
+    ${donePeriod === 'custom' ? `<div class="row drange"><label>From<input type="date" id="dFrom" value="${esc(d.from)}"></label><label>To<input type="date" id="dTo" value="${esc(d.to)}"></label></div>` : ''}
+    <div class="dsum"><div><b>${d.tasks.length}</b><span>task${d.tasks.length === 1 ? '' : 's'} done</span></div><div><b>${d.projs.length}</b><span>project${d.projs.length === 1 ? '' : 's'} finished</span></div>
+      ${d.groups.map(([dept, g]) => `<div class="dd" style="--dc:${deptLook(dept).colour}"><b>${g.reduce((n, x) => n + x.tasks.length + (x.fin ? 1 : 0), 0)}</b><span>${esc(dept)}</span></div>`).join('')}</div>
+    ${d.groups.length ? d.groups.map(([dept, g]) => `<section class="dgrp" style="--dc:${deptLook(dept).colour}"><h3>${badge(dept)} ${esc(dept)}</h3>
+      ${g.map(x => `<div class="dproj"><div class="dph"><a href="#project-${x.id}"><b>${esc(x.p.name)}</b></a>${x.fin ? `<span class="fin">Project finished ${esc(fmtDate(x.fin.d))}${x.fin.est ? ' ≈' : ''}</span>` : ''}</div>
+        ${x.tasks.length ? `<ul>${x.tasks.map(y => `<li><span class="ck">✓</span><button class="ntxt" data-act="editTask" data-id="${y.id}">${esc(firstLine(y.t.text))}</button><small>${esc(fmtDate(y.d))}${y.est ? ' ≈' : ''}</small></li>`).join('')}</ul>` : ''}</div>`).join('')}</section>`).join('')
+      : `<p class="loading">Nothing marked done ${esc(d.lower)}. Tick tasks off as you finish them and they'll show here.</p>`}
+    ${d.est ? '<p class="hint" style="margin-top:14px">≈ Finished before this update, so the date is a best guess (a task’s due date, or the day a project was last changed). Anything you finish from now on keeps its real date.</p>' : ''}`;
+}
+$('view').addEventListener('change', e => { if (e.target.id === 'dFrom' || e.target.id === 'dTo') { doneFrom = $('dFrom').value; doneTo = $('dTo').value; if (doneFrom && doneTo && doneFrom > doneTo) [doneFrom, doneTo] = [doneTo, doneFrom]; e.target.blur(); render(); } });
+function doneHtml(d, msg) {
+  const F = MAIL.font, intro = (msg || '').trim() ? `<p style="font-size:14px;margin:0 0 14px">${esc(msg.trim()).replace(/\n/g, '<br>')}</p>` : '';
+  return `<div style="${F}color:${MAIL.ink}">${intro}<p style="font-size:14px;margin:0 0 14px"><b>${d.tasks.length}</b> task${d.tasks.length === 1 ? '' : 's'} done and <b>${d.projs.length}</b> project${d.projs.length === 1 ? '' : 's'} finished, ${esc(fmtDate(d.from))} to ${esc(fmtDate(d.to))}.</p>
+    ${d.groups.map(([dept, g]) => `<div class="pcard" style="break-inside:avoid;page-break-inside:avoid;margin:0 0 16px"><table cellpadding="0" cellspacing="0" style="${F}width:100%;max-width:680px;border:1px solid ${MAIL.line};border-left:4px solid ${deptLook(dept).colour}">
+      <tr><td style="padding:12px 16px 4px;font-size:17px;font-weight:700">${esc(dept)}</td></tr>
+      ${g.map(x => `<tr><td style="padding:6px 16px 8px"><div style="font-size:14px;font-weight:700">${esc(x.p.name)}${x.fin ? ` <span style="background:#e3f1e8;color:#1f6b40;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px">Project finished</span>` : ''}</div>
+        ${x.tasks.map(y => `<div style="font-size:13px;padding:3px 0 0 4px"><span style="color:#1f6b40">✔</span>&nbsp; ${esc(firstLine(y.t.text))} <span style="color:${MAIL.muted}">· ${esc(fmtDate(y.d))}</span></div>`).join('')}</td></tr>`).join('')}
+      <tr><td style="padding:0 0 8px"></td></tr></table></div>`).join('')}
+    <p style="font-size:12px;color:#8a93a3;margin:4px 0 0">From ${esc(appName())} · ${esc(fmtDate(today()))}</p></div>`;
+}
+function doneText(d, msg) {
+  return ((msg || '').trim() ? msg.trim() + '\n\n' : '') + `${d.tasks.length} tasks done, ${d.projs.length} projects finished (${fmtDate(d.from)} to ${fmtDate(d.to)})\n\n` +
+    d.groups.map(([dept, g]) => dept.toUpperCase() + '\n' + g.map(x => `${x.p.name}${x.fin ? ' (project finished)' : ''}\n` + x.tasks.map(y => `  [x] ${firstLine(y.t.text)} – ${fmtDate(y.d)}`).join('\n')).join('\n')).join('\n\n');
+}
+function doneEmailForm() {
+  const d = doneData(), f = formReset();
+  f.innerHTML = `<h3>Email what's done</h3><p class="muted" style="margin:-6px 0 0">${esc(d.label)}: ${d.tasks.length} tasks, ${d.projs.length} projects</p>
+    <label>To (optional, remembered)<input name="to" type="email" multiple value="${esc(S.lists.email || '')}"></label>
+    <label>Subject<input name="subject" value="${esc('Done ' + d.lower + ' (' + fmtDate(d.from) + ' to ' + fmtDate(d.to) + ')')}"></label>
+    <label>Message above the list <button type="button" class="link" data-nomsg style="min-height:0;padding:0;margin-left:6px;font-size:13px">Clear for a straight report</button>
+      <textarea name="msg" rows="3">Hi,
+
+Here's what I finished ${esc(d.lower)}:</textarea></label>
+    <div class="howto"><b>How it works:</b> “Copy &amp; open email” copies the list and opens a new email. Click in the message and press <b>Ctrl+V</b>.</div>
+    <div class="row" style="justify-content:space-between"><button type="button" class="btn ghost" data-print>Print / Save as PDF</button>
+      <span class="row" style="margin:0"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Copy &amp; open email</button></span></div>`;
+  f.onclick = e => {
+    if (e.target.closest('[data-nomsg]')) { f.elements.msg.value = ''; f.elements.msg.focus(); }
+    if (e.target.closest('[data-print]')) { const t = f.elements.subject.value, html = doneHtml(d, f.elements.msg.value); $('dlg').close(); printSummary(html, t); }
+  };
+  f.onsubmit = async e => {
+    e.preventDefault(); const to = f.elements.to.value.trim(), subject = f.elements.subject.value;
+    if (to !== (S.lists.email || '')) { S.lists.email = to; saveLists(); }
+    const ok = await copyRich(doneHtml(d, f.elements.msg.value), doneText(d, f.elements.msg.value)); $('dlg').close();
+    const a = document.createElement('a'); a.href = `mailto:${encodeURIComponent(to).replace(/%40/g, '@').replace(/%2C/g, ',')}?subject=${encodeURIComponent(subject)}`; a.click();
+    toast(ok ? 'Copied. Paste it into the email with Ctrl+V' : 'Could not copy. Try Print / Save as PDF instead');
+  };
+  openDlg();
+}
+async function doneExport() {
+  await loadXlsx();
+  const d = doneData(), cols = [['Finished on', 12], ['Estimated date', 10], ['Type', 8], ['Department', 18], ['Workstream', 18], ['Project', 36], ['Task', 60], ['Owner', 18]];
+  const rows = [...d.projs.map(x => [xDate(x.d), x.est ? 'Yes' : '', 'Project', x.p.dept, x.p.ws, x.p.name, '', x.p.owner]),
+    ...d.tasks.map(x => [xDate(x.d), x.est ? 'Yes' : '', 'Task', x.p.dept, x.p.ws, x.p.name, x.t.text, x.t.owner])].sort((a, b) => String(a[3]).localeCompare(b[3]) || String(a[5]).localeCompare(b[5]));
+  const wb = XLSX.utils.book_new(); xlSheet(wb, cols, rows, 'Done');
+  XLSX.writeFile(wb, `${fileSafe(appName())} - done ${fileSafe(d.lower)} - ${today()}.xlsx`);
+  toast(`Exported ${rows.length} rows`);
 }
 
 /* ---- 7h. SEARCH RESULTS: every project and task that matches, including finished ones ---- */
@@ -1013,9 +1182,9 @@ let sKind = 'all', sType = 'all', sDept = '';
 function findAll(q) {
   const toks = norm(q).split(/\s+/).filter(Boolean); if (!toks.length) return [];
   const hit = text => { const n = norm(text); return toks.every(t => n.includes(t)); };
-  const P = Object.entries(S.projects).filter(([, p]) => hit([p.name, p.update, p.notes, p.owner, p.dept, p.ws, p.sub, ...(p.log || []).map(x => x.text)].join(' ')))
+  const P = Object.entries(S.projects).filter(([, p]) => hit([p.name, p.update, p.notes, p.owner, p.dept, p.ws, p.sub, ...(p.log || []).map(x => x.text), ...(p.links || []).map(l => l.title)].join(' ')))
     .map(([id, p]) => ({ k: 'Project', id, p, name: p.name, status: p.status, when: p.due, path: [p.dept, p.ws, p.sub] }));
-  const T = Object.entries(S.tasks).filter(([, t]) => S.projects[t.project] && hit([t.text, t.notes, t.owner, t.waitOn].join(' ')))
+  const T = Object.entries(S.tasks).filter(([, t]) => S.projects[t.project] && hit([t.text, t.notes, t.owner, t.waitOn, ...(t.links || []).map(l => l.title)].join(' ')))
     .map(([id, t]) => { const p = S.projects[t.project]; return { k: 'Task', id, p, name: t.text.split('\n')[0], status: t.status, when: t.due, path: [p.dept, p.name] }; });
   return [...P, ...T].sort((a, b) => (isClosed(a.status) - isClosed(b.status)) || (b.when || '').localeCompare(a.when || ''));
 }
@@ -1060,6 +1229,12 @@ const actions = {
   sType: b => { sType = b.dataset.v; render(); },
   exportSearch: b => exportSearch(b.dataset.q).catch(e => toast(e.message)),
   emailOne: b => emailForm([b.dataset.id]),
+  editLinks: b => linksForm(b.dataset.id),
+  notToday: b => { S.tasks[b.dataset.id] = { ...S.tasks[b.dataset.id], urgent: false }; change(); toast('Taken off Today'); },
+  donePeriod: b => { donePeriod = b.dataset.v; render(); },
+  doneEmail: () => doneEmailForm(),
+  donePrint: () => { const d = doneData(); printSummary(doneHtml(d, ''), 'Done ' + d.lower); },
+  doneExport: () => doneExport(),
   emailPick: b => emailPick(b.dataset.dept || ''),
   deptForm: b => deptForm(b.dataset.dept),
   projIcon: b => iconPicker(S.projects[b.dataset.id].icon || '', icon => { S.projects[b.dataset.id] = { ...S.projects[b.dataset.id], icon, updated: today() }; change(); }),
@@ -1105,6 +1280,7 @@ const actions = {
   unlinkFolder: async () => { if (await ask('Stop saving to the OneDrive folder? Your data stays in this browser; the file in OneDrive is left as it is.', 'Unlink')) unlinkFolder(); },
   checkFolder: async () => { if (!await checkFolder(true)) toast('You already have the newest data'); },
   startEmpty: () => { replaceAll({}); location.hash = 'lists'; render(); },
+  setupNew: b => setupNew(b.dataset.where === 'folder'),
   copy: async () => { try { await navigator.clipboard.writeText(backupText()); markBackedUp(); toast('Backup copied'); } catch { toast('Copy was blocked by the browser'); } },
 };
 document.addEventListener('click', e => {
@@ -1246,7 +1422,7 @@ function projectForm(pre) {
       <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Add project</button></div>`;
   };
   const read = () => Object.fromEntries(new FormData(f));
-  draw(pre);
+  draw({ owner: S.lists.me || '', ...pre });   // your own name, if you gave it at set-up
   f.onchange = e => { if (e.target.name === 'dept' || e.target.name === 'ws') { const v = read(); if (e.target.name === 'dept') v.ws = ''; v.sub = ''; draw(v); f.querySelector(`[name=${e.target.name}]`).focus(); } };
   f.onsubmit = e => {
     e.preventDefault();
@@ -1264,6 +1440,7 @@ function taskForm(pid, tid) {
   const f = formReset();
   f.innerHTML = `<h3>${tid ? 'Edit task' : 'New task'}</h3><p class="muted" style="margin:-6px 0 0">${S.projects[pid] ? `<a href="#project-${pid}" data-close>${esc(S.projects[pid].name)} ›</a>` : ''}</p>
     <label>Task<textarea name="text" required>${esc(t.text || '')}</textarea></label>
+    <label class="opt urgbox"><input type="checkbox" name="urgent" ${t.urgent ? 'checked' : ''}> <span><b>Do today</b> <span class="muted">· puts it at the top of Focus until it's done</span></span></label>
     <div class="grid2"><label>Owner<select name="owner">${options(S.lists.owners, t.owner, '— none —')}</select></label>
       <label>Status<select name="status">${options(STATUSES, t.status)}</select></label></div>
     <div class="grid2"><label>Due date<input type="date" name="due" value="${esc(t.due || '')}"></label>
@@ -1275,6 +1452,7 @@ function taskForm(pid, tid) {
       <p class="hint" style="margin:6px 0 0">On the follow-up date it shows at the top of Focus.</p></fieldset>
     <label>Repeats<select name="repeat">${options(Object.keys(REPEATS), t.repeat || '', 'Does not repeat')}</select></label>
     <label>Notes<textarea name="notes">${esc(t.notes || '')}</textarea></label>
+    <label>Links <span class="hint" style="display:inline">· paste SharePoint or OneDrive links, one per line. Type a name before a link to rename it.</span><textarea name="links" rows="2" placeholder="https://yourcompany.sharepoint.com/...">${esc(linksText(t.links))}</textarea></label>
     <div class="row" style="justify-content:space-between">
       ${tid ? '<button type="button" class="btn danger" data-del>Delete</button>' : '<span></span>'}
       <span class="row" style="margin:0"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">${tid ? 'Save' : 'Add task'}</button></span></div>`;
@@ -1284,7 +1462,8 @@ function taskForm(pid, tid) {
     const v = Object.fromEntries(new FormData(f)); if (!v.text.trim()) return;
     const id = tid || newId('t'), wasDone = tid && S.tasks[tid].status === 'Done';
     S.tasks[id] = { project: pid, text: v.text.trim(), owner: v.owner, status: v.status, due: v.due, step: v.step === '' ? null : Number(v.step), notes: v.notes.trim(),
-      waitOn: v.waitOn.trim(), followUp: v.waitOn.trim() ? v.followUp : '', repeat: v.repeat };
+      waitOn: v.waitOn.trim(), followUp: v.waitOn.trim() ? v.followUp : '', repeat: v.repeat,
+      urgent: !!v.urgent && v.status !== 'Done', links: parseLinks(v.links), done: v.status === 'Done' && wasDone ? S.tasks[tid].done || '' : '' };
     $('dlg').close();
     if (v.status === 'Done' && !wasDone) { S.tasks[id].status = 'Not Started'; completeTask(id); return; }   // handles repeats
     if (S.projects[pid]) S.projects[pid] = { ...S.projects[pid], updated: today() };
@@ -1307,6 +1486,17 @@ function snoozeForm(id) {
   f.onclick = e => { const b = e.target.closest('[data-days]'); if (b) go(addDays(today(), +b.dataset.days)); };
   f.onsubmit = e => { e.preventDefault(); const d = f.elements.until.value; if (d && d > today()) go(d); };
   openDlg();
+}
+/* Links on a project: same one-per-line box as tasks */
+function linksForm(id) {
+  const p = S.projects[id], f = formReset();
+  f.innerHTML = `<h3>Links</h3><p class="muted" style="margin:-6px 0 0">${esc(p.name)}</p>
+    <label>One link per line<textarea name="links" rows="5" placeholder="https://yourcompany.sharepoint.com/...">${esc(linksText(p.links))}</textarea>
+      <span class="hint">In SharePoint or OneDrive, use <b>Copy link</b> on a file or folder and paste it here. The name is filled in from the link; to use your own, type it before the link, e.g. <i>Renewal folder https://…</i></span></label>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save links</button></div>`;
+  f.onsubmit = e => { e.preventDefault(); const links = parseLinks(f.elements.links.value);
+    S.projects[id] = { ...p, links }; $('dlg').close(); change(); toast(links.length ? `${links.length} link${links.length > 1 ? 's' : ''} saved` : 'Links removed'); };
+  openDlg(); f.elements.links.focus();
 }
 /* Pick an emoji (or none). Used for departments and projects. */
 function iconPicker(current, done) {
@@ -1445,12 +1635,14 @@ const projectCols = [
   ['Latest update / next step', 50, (id, p) => p.update], ['Notes', 40, (id, p) => p.notes], ['Last updated', 12, (id, p) => xDate(p.updated)],
   ['Starred', 8, (id, p) => p.star ? 'Yes' : ''], ['Snoozed until', 12, (id, p) => snoozed(p) ? xDate(p.snooze) : ''], ['Repeats', 10, (id, p) => p.repeat || ''],
   ['Update history', 60, (id, p) => (p.log || []).slice(1).map(x => `${x.date}: ${x.text}`).join('\n')],
+  ['Finished on', 12, (id, p) => p.status === 'Done' ? xDate(p.done) : ''], ['Links', 50, (id, p) => (p.links || []).map(l => `${l.title}: ${l.url}`).join('\n')],
 ];
 const taskCols = [
   ['Department', 18, (t, p) => p.dept], ['Workstream', 18, (t, p) => p.ws], ['Sub-category', 16, (t, p) => p.sub],
   ['Project', 36, (t, p) => p.name], ['Step', 6, t => t.step ?? ''], ['Task', 60, t => t.text], ['Owner', 18, t => t.owner],
   ['Status', 12, t => t.status], ['Due date', 12, t => xDate(t.due)], ['Waiting on', 18, t => t.waitOn || ''], ['Follow up', 12, t => xDate(t.followUp)],
-  ['Repeats', 10, t => t.repeat || ''], ['Notes', 40, t => t.notes],
+  ['Repeats', 10, t => t.repeat || ''], ['Notes', 40, t => t.notes], ['Do today', 8, t => t.urgent && !isClosed(t.status) ? 'Yes' : ''],
+  ['Finished on', 12, t => t.status === 'Done' ? xDate(t.done) : ''], ['Links', 50, t => (t.links || []).map(l => `${l.title}: ${l.url}`).join('\n')],
 ];
 async function exportExcel({ dept = '', pid = '', mode = 'both', withFinished = false } = {}) {
   await loadXlsx();
@@ -1523,7 +1715,9 @@ const HELP_LEVELS = [   // [name, what it is, example]
 ];
 const HELP_SCREENS = [
   ['Focus (home)', `Your top ${FOCUS_SIZE} right now: overdue first, then due soon, high priority and anything gone quiet. Tick off each one's next step right there. Star a project to keep it here; snooze one to park it until a date. Follow-ups you're waiting on show at the top when they're due.`],
+  ['Today (top of Focus)', 'Tasks due today, plus any task you marked “Do today”. Never pushed out by late projects; tick them off right there.'],
   ['Overview', 'The big picture: one column per department with its active projects. Tap a number at the top to see that list.'],
+  ['Done', 'What you finished this week, last month, this quarter, this year or between dates you pick. Email it, print it or export it.'],
   ['Insights', 'Charts of your live data: work by department, deadlines, workload by owner, task progress and stale projects. Tap any bar to see that list.'],
   ['Department tabs', 'One department in detail: its workstreams, sub-categories, projects and their tasks.'],
   ['Project page', 'Everything about one project. Change any field and it saves; add, edit or tick off tasks.'],
@@ -1534,6 +1728,8 @@ const HELP_TIPS = [
   'Quick add: type words like “Finance Commission” and pick where the new project or task should go.',
   'Tap the box next to a task to mark it done. A repeating task adds its next one automatically.',
   'Each card’s coloured edge is its department’s colour. “High” or “Low” labels show priority. Change a department’s colour, emoji or picture with “Edit department” on its page.',
+  'Urgent? Tick “Do today” on the task and it goes to the top of Focus until it’s done.',
+  'Links: paste SharePoint or OneDrive links on a project (under its name) or in a task. Click a link chip to open it.',
   'Waiting on someone? Put their name and a follow-up date on the task; it shows on Focus on that date.',
   'Email this project (on a project page, or Email… on Focus) copies a tidy summary and opens a new email: just paste with Ctrl+V.',
   'Download a backup to OneDrive regularly; it’s also how you move data to your other device.',
@@ -1581,6 +1777,36 @@ const kvGet = k => kv('readonly', st => st.get(k));
 const kvSet = (k, v) => kv('readwrite', st => st.put(v, k));
 const kvDel = k => kv('readwrite', st => st.delete(k));
 
+/* First run: make a new, empty tracker and (on a computer) create its file in the person's own OneDrive folder */
+async function trackerIn(h) {   // the name of a tracker file already in this folder, or ''
+  try { for await (const [name, fh] of h.entries()) {
+    if (fh.kind !== 'file' || !/\.json$/i.test(name)) continue;
+    try { const f = await fh.getFile(); if (f.size > 5e6) continue; const d = JSON.parse(await f.text()); if (d && d.lists && d.projects && d.tasks) return name; } catch { }
+  } } catch { }
+  return '';
+}
+async function setupNew(toFolder) {
+  const f = $('setupForm'); if (!f) return;
+  const name = f.elements.sName.value.trim(), me = f.elements.sMe.value.trim();
+  const depts = [...new Set(f.elements.sDepts.value.split('\n').map(x => x.trim()).filter(Boolean))];
+  let h = null;
+  if (toFolder) {
+    try { h = await window.showDirectoryPicker({ id: 'zebs-ops', mode: 'readwrite' }); }
+    catch (e) { if (e.name !== 'AbortError') toast('Could not use that folder: ' + e.message); return; }
+    const other = await trackerIn(h);
+    if (other) {   // e.g. a shared team folder: never mix two people's trackers
+      $('setupWarn').innerHTML = `<b>“${esc(h.name)}” already has a tracker in it</b> (${esc(other)}). Pick an empty folder of your own, e.g. make a new folder called “Ops Tracker”. If that tracker is yours, use <b>Link my OneDrive folder</b> below instead.`;
+      $('setupWarn').hidden = false; return;
+    }
+    folder = h; folderOK = true; fileErr = '';
+    try { await kvSet('folder', h); } catch { }
+  }
+  load({ lists: { appName: name, me, depts, owners: me ? [me] : [], ws: {}, subs: {} }, projects: {}, tasks: {} });
+  persist();
+  if (h) { clearTimeout(writeTimer); await writeFile(); }
+  location.hash = 'focus'; render(); showSaved();
+  toast(h ? (fileErr ? fileErr : `Created ${LINKED_FILE} in “${h.name}”. Every change saves there.`) : 'Your tracker is ready. You can link a OneDrive folder later in Lists & backup.');
+}
 async function linkFolder() {
   let h;
   try { h = await window.showDirectoryPicker({ id: 'zebs-ops', mode: 'readwrite' }); }
@@ -1589,7 +1815,7 @@ async function linkFolder() {
   try { await kvSet('folder', h); } catch { }
   const found = await checkFolder(true);
   if (!S.ready) {   // first run on this computer and no data file in the folder yet
-    if (!found) { toast(`No tracker data in “${h.name}” yet – choose your data file or start empty`); return; }
+    if (!found) { toast(`No tracker in “${h.name}” yet. To start one, use “Set up a new tracker”`); return; }
   }
   writeSoon(); render(); showSaved();
   toast(`Linked to “${h.name}” – changes now save there`);
@@ -1695,7 +1921,8 @@ function emailHtml(ids, openOnly, msg) {
     const done = all.filter(t => isClosed(t.status)).length, shown = openOnly ? all.filter(t => !isClosed(t.status)) : all, pct = all.length ? Math.round(done / all.length * 100) : 0;
     return `<div class="pcard" style="break-inside:avoid;page-break-inside:avoid;margin:0 0 18px"><table cellpadding="0" cellspacing="0" style="${F}width:100%;max-width:680px;border:1px solid ${MAIL.line};border-left:4px solid ${deptLook(p.dept).colour}">
       <tr><td style="padding:14px 16px 6px"><div style="font-size:18px;font-weight:700;color:${MAIL.ink}">${esc(p.name)}</div>
-        <div style="font-size:13px;color:${MAIL.muted};margin-top:2px">${esc([p.dept, p.ws, p.sub].filter(Boolean).join(' › '))}</div></td></tr>
+        <div style="font-size:13px;color:${MAIL.muted};margin-top:2px">${esc([p.dept, p.ws, p.sub].filter(Boolean).join(' › '))}</div>
+        ${(p.links || []).length ? `<div style="font-size:13px;margin-top:4px">${p.links.map(l => `<a href="${esc(l.url)}" style="color:#1d5fbf">${esc(l.title)}</a>`).join(' &nbsp;·&nbsp; ')}</div>` : ''}</td></tr>
       <tr><td style="padding:6px 16px"><table cellpadding="0" cellspacing="0" style="${F}font-size:14px;color:${MAIL.ink}"><tr>
         <td style="padding:0 18px 0 0;vertical-align:top"><span style="color:${MAIL.muted}">Status</span><br>${chip(p.status)}</td>
         <td style="padding:0 18px 0 0;vertical-align:top"><span style="color:${MAIL.muted}">Owner</span><br>${esc(p.owner || '—')}</td>
