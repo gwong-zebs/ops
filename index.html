@@ -91,8 +91,7 @@ main{padding:18px max(4vw,14px) 60px;max-width:1500px;margin:0 auto}
 .empty-depts a{margin-right:10px}
 
 /* Project card */
-.card{display:block;text-decoration:none;background:var(--card);border-radius:10px;padding:12px;margin-bottom:8px;border-left:4px solid var(--line)}
-.card.p1{border-left-color:var(--claret)}.card.p2{border-left-color:var(--amber)}.card.p3{border-left-color:var(--accent)}
+.card{display:block;position:relative;text-decoration:none;background:var(--card);border-radius:10px;padding:12px;margin-bottom:8px;border-left:5px solid var(--dc,var(--line))}
 .card:hover{box-shadow:0 2px 10px #0002}
 .card h4{margin:0 0 4px;font-size:15px;font-weight:600;line-height:1.3}
 .path{font-size:12px;color:var(--muted)}
@@ -199,6 +198,114 @@ a.cl:hover{text-decoration:underline}
 .clegend span{display:flex;align-items:center;gap:6px}.clegend b{width:11px;height:11px;border-radius:3px;display:inline-block}
 .sec-h{font-size:18px;margin:22px 0 10px}
 .loading{padding:40px 0;color:var(--muted)}
+
+/* ---------- Departments: colour, badge (first letter, emoji or picture), banner ---------- */
+.prio{position:absolute;top:10px;right:10px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--claret) 14%,var(--card));color:var(--claret)}
+.prio.low{background:var(--soft);color:var(--muted)}
+.card:has(.prio) h4{padding-right:46px}
+.picon{margin-right:6px}.starmark{color:#d9a400}
+.dbadge{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;flex:none;overflow:hidden;font-weight:800;font-size:14px;color:var(--dc);background:color-mix(in srgb,var(--dc) 16%,var(--card));margin-right:8px;vertical-align:middle}
+.dbadge.emo{font-size:16px}.dbadge img{width:100%;height:100%;object-fit:cover}
+.dbadge.big{width:44px;height:44px;border-radius:12px;font-size:22px;margin-right:12px}.dbadge.big.emo{font-size:26px}
+.col{border-top:4px solid var(--dc);background:color-mix(in srgb,var(--dc) 8%,var(--soft))}
+.col h3 a{display:flex;align-items:center}
+.ndot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.banner{position:relative;overflow:hidden;border-radius:16px;padding:18px 20px;margin:0 0 18px;background:linear-gradient(120deg,color-mix(in srgb,var(--dc) 22%,var(--card)),color-mix(in srgb,var(--dc) 6%,var(--card)) 70%);border:1px solid color-mix(in srgb,var(--dc) 30%,var(--line))}
+.banner .bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.28;-webkit-mask-image:linear-gradient(90deg,transparent 15%,#000 75%);mask-image:linear-gradient(90deg,transparent 15%,#000 75%)}
+.banner .head{position:relative;margin:0}.banner h2{display:flex;align-items:center}
+body.tinted{background:color-mix(in srgb,var(--dc) 5%,var(--bg))}
+body.tinted .top{background:color-mix(in srgb,var(--dc) 5%,var(--bg))}
+.proj{border-left:4px solid var(--dc,var(--line))}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}.swatches button{width:34px;height:34px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.swatches button.on{box-shadow:0 0 0 3px var(--ink)}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}
+.egrid button{height:42px;border-radius:9px;font-size:22px;background:var(--soft);border:2px solid transparent;cursor:pointer;padding:0}
+.egrid button.on{border-color:var(--ink);background:var(--card)}
+.iconbtn{display:flex;align-items:center;gap:8px;width:100%;margin-top:4px;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--soft);font-size:18px;cursor:pointer;text-align:left}
+.iconbtn span{font-size:15px;color:var(--accent);font-weight:600}
+.flabel{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px;padding:0}
+fieldset.plain{border:0;padding:0;margin:0;display:grid;gap:8px;min-width:0}
+label.opt{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink);font-weight:500}
+label.opt input{width:20px;height:20px;min-height:0;margin:0;flex:none}
+.filebtn{display:flex;align-items:center;color:var(--ink);font-size:16px;font-weight:600}
+.hint{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:4px}
+details.hist{background:var(--soft);border-radius:8px;padding:8px 12px;font-size:14px}
+details.hist summary{cursor:pointer;font-weight:600;color:var(--muted)}
+details.hist ul{margin:6px 0 0;padding-left:18px}details.hist li{margin:4px 0}
+.btn.starred{background:color-mix(in srgb,#f2b705 22%,var(--card));border-color:#d9a400}
+.btn.sm{min-height:34px;font-size:13px;padding:0 10px}
+a.linkbtn{display:flex;align-items:center;text-decoration:none}
+
+/* ---------- Focus ---------- */
+.fx{display:grid;gap:12px}
+.fi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--dc);border-radius:14px;padding:12px 16px}
+.fi .num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--dc);background:color-mix(in srgb,var(--dc) 15%,var(--card))}
+.fi h3{margin:0;font-size:17px;line-height:1.3}.fi h3 a{text-decoration:none}.fi h3 a:hover{text-decoration:underline}
+.fi .where{color:var(--muted);font-size:13px;margin:2px 0 8px}
+.why{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.why span{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.why .late{background:color-mix(in srgb,var(--claret) 14%,var(--card));color:var(--claret)}
+.why .soon{background:color-mix(in srgb,var(--amber) 16%,var(--card));color:var(--amber)}
+.why .hi{background:color-mix(in srgb,var(--claret) 8%,var(--card));color:var(--claret)}
+.why .star{background:color-mix(in srgb,#f2b705 22%,var(--card));color:light-dark(#7a5900,#f2c94c)}
+.next{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:10px;padding:8px 10px}
+.next input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--accent)}
+.ntxt{border:0;background:none;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.ntxt:hover b{text-decoration:underline}
+.next b{font-weight:600}.next small{color:var(--muted);margin-left:auto;white-space:nowrap;padding-left:10px;font-size:12px}
+.next.none{color:var(--muted);font-size:14px}
+.fa{display:flex;flex-direction:column;gap:6px;align-items:end}
+.fa button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;font-size:13px;white-space:nowrap;cursor:pointer;min-height:34px}
+.fa button.on{background:color-mix(in srgb,#f2b705 22%,var(--card));border-color:#d9a400}
+@media(max-width:600px){.fi{grid-template-columns:auto minmax(0,1fr);gap:10px;padding:12px}.fi .fa{grid-column:2;flex-direction:row;justify-content:flex-start}
+  .next{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 10px}.next small{grid-column:2;margin:0;padding:0;white-space:normal}}
+.more{margin-top:14px;text-align:center}
+.parked{margin-top:22px;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px 16px}
+.parked summary{font-weight:700;cursor:pointer}.parked li{margin:6px 0;color:var(--muted)}.parked a{color:var(--ink)}
+.follow{background:color-mix(in srgb,var(--amber) 10%,var(--card));border:1px solid color-mix(in srgb,var(--amber) 40%,var(--line));border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.follow h3{font-size:16px;margin:0 0 6px;color:var(--amber)}
+.frow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.frow small{display:block;color:var(--muted);font-size:12px}
+.waiting{color:var(--amber)}.waiting.due{font-weight:700}
+.rep{color:var(--muted);font-style:italic}
+.waitbox{border:1px dashed var(--line);border-radius:10px;padding:8px 12px 12px;margin:0;min-width:0}
+.waitbox legend{font-size:13px;font-weight:600;color:var(--ink);padding:0 4px}
+
+/* ---------- Add / Search bar ---------- */
+.qrow{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.qrow .qa{flex:1;margin:0}
+.qtabs{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden;flex:none;background:var(--card);height:48px}
+.qtabs button{border:0;background:none;padding:0 14px;font-size:15px;font-weight:600;color:var(--muted);cursor:pointer}
+.qtabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.qtabs button:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+@media(max-width:600px){.qrow{gap:6px}.qtabs button{padding:0 9px;font-size:14px}}
+.qa-list{z-index:30}
+.qa-list .grp{padding:8px 14px 4px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--soft)}
+.qa-list .badge{float:right;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:8px;background:var(--soft);color:var(--muted)}
+.qa-list .badge.done{background:color-mix(in srgb,#2e8b57 16%,var(--card));color:light-dark(#1f6b40,#7fd6a3)}
+.qa-list .all{font-weight:700;color:var(--accent)}
+mark{background:color-mix(in srgb,#f2c94c 55%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+.kind{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-right:6px}
+
+/* ---------- Search results ---------- */
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.fchip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 13px;font-size:14px;color:var(--ink);cursor:pointer;min-height:36px}
+.fchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.chipgap{width:10px}
+.fsel{min-height:36px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--card);font-size:14px}
+.res{background:var(--card);border-radius:12px;padding:4px 14px;border:1px solid var(--line)}
+.res .r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.res .r:last-child{border-bottom:0}
+.res .r a{text-decoration:none}.res .r a:hover b{text-decoration:underline}
+.res .r small{display:block;color:var(--muted);font-size:13px}
+.res .when{text-align:right;font-size:13px;color:var(--muted)}
+
+/* ---------- Email this project ---------- */
+.howto{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--muted)}.howto b{color:var(--ink)}
+.picklist{display:grid;gap:8px;max-height:50vh;overflow:auto;padding:2px}
+.picklist small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+#printArea{display:none}
+@media print{body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block}body.printing{background:#fff}}
 input[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
@@ -206,10 +313,13 @@ input[hidden]{display:none!important}
 <body>
 
 <header class="top">
-  <div class="brand"><h1><a id="appName" href="#overview" class="home" title="Back to Overview">ZEBS Ops</a><button class="help" data-act="help" aria-label="How to use this app" title="How to use">?</button></h1><span class="saved" id="saved">Loading…</span></div>
-  <div class="qa">
-    <input id="qa" type="search" autocomplete="off" placeholder="Quick add: type e.g. “Finance Commission”" aria-label="Quick add">
-    <div class="qa-list" id="qaList" role="listbox"></div>
+  <div class="brand"><h1><a id="appName" href="#focus" class="home" title="Back to Focus (home)">ZEBS Ops</a><button class="help" data-act="help" aria-label="How to use this app" title="How to use">?</button></h1><span class="saved" id="saved">Loading…</span></div>
+  <div class="qrow">
+    <div class="qtabs" role="tablist" aria-label="Add or search"><button type="button" role="tab" id="tabAdd" aria-selected="true">＋ Add</button><button type="button" role="tab" id="tabFind" aria-selected="false" title="Search (shortcut: /)">Search</button></div>
+    <div class="qa">
+      <input id="qa" type="search" autocomplete="off" placeholder="Quick add: type e.g. “Finance Commission”" aria-label="Quick add">
+      <div class="qa-list" id="qaList" role="listbox"></div>
+    </div>
   </div>
   <nav class="nav" id="nav"></nav>
 </header>
@@ -229,8 +339,18 @@ const STATUSES   = ['Not Started', 'In Progress', 'On Hold', 'Done', 'Cancelled'
 const CLOSED     = ['Done', 'Cancelled'];          // these count as finished
 const PRIORITIES = { 1: 'High', 2: 'Medium', 3: 'Low' };
 const DUE_SOON_DAYS = 7;                           // orange "due soon" warning
-const NO_GROUP = 'General';
-const DEFAULT_APP_NAME = 'ZEBS Ops';               // shown until you set your own in Lists & backup                        // label for items with no workstream/sub-category
+const NO_GROUP = 'General';                         // label for items with no workstream/sub-category
+const DEFAULT_APP_NAME = 'ZEBS Ops';               // shown until you set your own in Lists & backup
+// Focus screen: how many items it shows, and when a project counts as "gone quiet"
+const FOCUS_SIZE = 7;
+const QUIET_DAYS = 21;
+// Department colours (picked in order for new departments; change any department's colour with "Edit department")
+const DEPT_COLOURS = ['#2f6fd0', '#0f9d8a', '#b07a10', '#b4457a', '#7a5af8', '#d9822b', '#2b9bd6', '#5a8f29', '#4a6a8a', '#c0392b'];
+// Optional icons for departments and projects (you can also paste any emoji)
+const ICONS = ['💰', '🩺', '👥', '💻', '🏢', '✅', '⚙️', '📣', '🎉', '📜', '🤝', '📁', '📊', '🧾', '🗂️', '📅', '🛡️', '🏦', '📈', '🧑‍💼', '✈️', '🎓', '🔧', '💡', '🏥', '📦', '🌱', '🎯', '☁️', '📞'];
+// Repeating projects and tasks: [name, months to add] (weekly = 0 months, handled as 7 days)
+const REPEATS = { 'Weekly': 0, 'Monthly': 1, 'Quarterly': 3, 'Yearly': 12 };
+const SNOOZE_OPTIONS = [['1 week', 7], ['2 weeks', 14], ['1 month', 30], ['3 months', 91]];
 
 const BACKUP_REMIND_DAYS = 7;                      // header turns red when your last backup is older than this
 const LINKED_FILE = 'tracker-data.json';           // file the computer keeps up to date in your linked OneDrive folder
@@ -238,8 +358,10 @@ const LINKED_FILE = 'tracker-data.json';           // file the computer keeps up
 /* =====================================================================
    2. APP STATE — everything the screen shows comes from here
    lists:    departments, workstreams, sub-categories, owners
-   projects: { id: {name, dept, ws, sub, owner, status, priority, due, update, notes, updated} }
-   tasks:    { id: {project, step, text, owner, status, due, notes} }
+             + deptLook { dept: {colour, icon, pic} }, email (who "Email this project" goes to), plainPages
+   projects: { id: {name, dept, ws, sub, owner, status, priority, due, update, notes, updated,
+                    icon, star, snooze (date), repeat, log [{date, text}] (update history)} }
+   tasks:    { id: {project, step, text, owner, status, due, notes, waitOn, followUp (date), repeat} }
    ===================================================================== */
 const S = { lists: { depts: [], ws: {}, subs: {}, owners: [] }, projects: {}, tasks: {}, ready: false, changedAt: null };
 let showClosed = false;
@@ -309,6 +431,24 @@ function progress(pid) {
 }
 const byPriorityDue = ([, a], [, b]) => (a.priority || 2) - (b.priority || 2) || (a.due || '9').localeCompare(b.due || '9');
 
+/* Department look: colour, plus an optional emoji or picture (otherwise its first letter) */
+function deptLook(d) {
+  const L = (S.lists.deptLook || {})[d] || {}, i = Math.max(0, allDepts().indexOf(d));
+  return { colour: L.colour || DEPT_COLOURS[i % DEPT_COLOURS.length], icon: L.icon || '', pic: L.pic || '' };
+}
+const initial = d => (String(d || '').match(/[A-Za-z0-9]/) || ['•'])[0].toUpperCase();
+function badge(d, big, look) {
+  const L = look || deptLook(d), cls = 'dbadge' + (big ? ' big' : '');
+  if (L.pic) return `<span class="${cls}" aria-hidden="true"><img src="${esc(L.pic)}" alt=""></span>`;
+  return `<span class="${cls}${L.icon ? ' emo' : ''}" aria-hidden="true">${esc(L.icon || initial(d))}</span>`;
+}
+/* Dates: add days or months to a yyyy-mm-dd date */
+function addDays(d, n) { const [y, m, dd] = (d || today()).split('-').map(Number), x = new Date(y, m - 1, dd + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+function addMonths(d, n) { const [y, m, dd] = (d || today()).split('-').map(Number), last = new Date(y, m - 1 + n + 1, 0).getDate(), x = new Date(y, m - 1 + n, Math.min(dd, last)); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+const nextDate = (d, repeat) => repeat === 'Weekly' ? addDays(d, 7) : addMonths(d, REPEATS[repeat] || 12);
+const snoozed = p => p.snooze && p.snooze > today();
+const followUpDue = t => t.waitOn && !isClosed(t.status) && t.followUp && t.followUp <= today();
+
 /* =====================================================================
    4. SAVING ON THIS DEVICE — data lives in this browser only
    Every change is saved instantly in this browser. Nothing syncs by
@@ -354,10 +494,42 @@ function deleteTask(id)        { delete S.tasks[id];           change(); }
 function deleteProject(id)     { tasksOf(id).forEach(([tid]) => delete S.tasks[tid]); delete S.projects[id]; change(); }
 function saveLists()           { change(); }
 
+/* Tick a task done. A repeating task adds its next one straight away. */
+function completeTask(id, done = true) {
+  const t = { ...S.tasks[id] }, was = t.status;
+  t.status = done ? 'Done' : 'Not Started';
+  if (done) { t.waitOn = ''; t.followUp = ''; }
+  S.tasks[id] = t;
+  if (done && was !== 'Done' && t.repeat) {
+    const due = nextDate(t.due || today(), t.repeat);
+    S.tasks[newId('t')] = { ...t, status: 'Not Started', due, waitOn: '', followUp: '' };
+    toast(`Done – next “${t.text.split('\n')[0].slice(0, 40)}” added for ${fmtDate(due)}`);
+  }
+  if (S.projects[t.project]) S.projects[t.project] = { ...S.projects[t.project], updated: today() };
+  change();
+}
+/* A repeating project marked Done: start the next one, with its tasks reset and dates moved on */
+function repeatProject(id) {
+  const p = S.projects[id], due = nextDate(p.due || today(), p.repeat), nid = newId('p');
+  let name = p.name;
+  if (p.due && due.slice(0, 4) !== p.due.slice(0, 4) && name.includes(p.due.slice(0, 4))) name = name.split(p.due.slice(0, 4)).join(due.slice(0, 4));   // "2026 Holiday Gifting" → "2027 Holiday Gifting"
+  S.projects[nid] = { ...p, name, status: 'Not Started', due, update: '', log: [], snooze: '', updated: today() };
+  tasksOf(id).forEach(([, t]) => { if (t.status === 'Cancelled') return; S.tasks[newId('t')] = { ...t, project: nid, status: 'Not Started', due: t.due ? nextDate(t.due, p.repeat) : '', waitOn: '', followUp: '' }; });
+  return nid;
+}
+/* Keep a dated history of "Latest update" instead of overwriting it */
+function logUpdate(p, text) {
+  const log = [...(p.log || [])], d = today();
+  if (!text) return log;
+  if (log[0] && log[0].date === d) log[0] = { date: d, text }; else log.unshift({ date: d, text });
+  return log;
+}
+
 /* Put a data file's contents into the app (no saving) */
 function load(d) {
   S.lists = Object.assign({ depts: [], ws: {}, subs: {}, owners: [] }, d.lists || {});
   S.projects = { ...(d.projects || {}) };
+  Object.values(S.projects).forEach(p => { if (!p.log) p.log = p.update ? [{ date: p.updated || '', text: p.update }] : []; });   // older data: start the history
   S.tasks = { ...(d.tasks || {}) };
   S.changedAt = d.savedAt || null;
   S.ready = true;
@@ -397,7 +569,7 @@ addEventListener('storage', e => { if (e.key === STORE_KEY && e.newValue) { try 
 
 /* =====================================================================
    6. ROUTER — the part after # in the address picks the screen
-   #overview · #dept-finance · #project-p001 · #lists
+   #focus (home) · #overview · #insights · #dept-finance · #project-p001 · #search/words · #lists
    ===================================================================== */
 let deferred = false;
 function render() {
@@ -409,24 +581,28 @@ function render() {
   $('appName').textContent = appName(); document.title = appName();
   const h = location.hash.slice(1);
   renderNav(h);
+  document.body.classList.remove('tinted');
   if (h.startsWith('dept-')) renderDept(allDepts().find(d => slug(d) === h.slice(5)));
+  else if (h.startsWith('search/')) renderSearch(h.slice(7));
+  else if (h === 'overview') renderOverview();
   else if (h.startsWith('project-')) renderProject(h.slice(8));
   else if (h === 'lists') renderLists();
   else if (h === 'insights') renderInsights();
   else if (FILTERS[h] || h.startsWith('list/')) renderFiltered(h);
-  else renderOverview();
+  else renderFocus();
 }
 $('view').addEventListener('focusout', () => setTimeout(() => { if (deferred) render(); }, 50));
 addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
-// Tapping the app name while already on the Overview just scrolls back to the top
-$('appName').addEventListener('click', () => { if (!location.hash || location.hash === '#overview') { render(); scrollTo(0, 0); } });
+// Tapping the app name while already on the home screen (Focus) just scrolls back to the top
+$('appName').addEventListener('click', () => { if (!location.hash || location.hash === '#focus') { render(); scrollTo(0, 0); } });
 
 function renderNav(h) {
   const active = d => Object.values(S.projects).filter(p => p.dept === d && !isClosed(p.status)).length;
   $('nav').innerHTML =
-    `<a href="#overview" class="${!h || h === 'overview' ? 'on' : ''}">Overview</a>` +
+    `<a href="#focus" class="${!h || h === 'focus' ? 'on' : ''}">Focus</a>` +
+    `<a href="#overview" class="${h === 'overview' ? 'on' : ''}">Overview</a>` +
     `<a href="#insights" class="${h === 'insights' || h.startsWith('list/') ? 'on' : ''}">Insights</a>` +
-    allDepts().map(d => `<a href="#dept-${slug(d)}" class="${h === 'dept-' + slug(d) ? 'on' : ''}">${esc(d)} <span>${active(d) || ''}</span></a>`).join('') +
+    allDepts().map(d => `<a href="#dept-${slug(d)}" class="${h === 'dept-' + slug(d) ? 'on' : ''}"><i class="ndot" style="background:${deptLook(d).colour}"></i>${esc(d)} <span>${active(d) || ''}</span></a>`).join('') +
     `<a href="#lists" class="${h === 'lists' ? 'on' : ''}">Lists &amp; backup</a>`;
   const on = $('nav').querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
@@ -439,8 +615,10 @@ function renderNav(h) {
 function projectCard(id, p, withDept) {
   const pr = progress(id);
   const path = [withDept && p.dept, p.ws, p.sub].filter(Boolean).join(' › ');
-  return `<a class="card p${p.priority || 2}" href="#project-${id}">
-    <h4>${esc(p.name)}</h4>
+  const pri = p.priority || 2;
+  return `<a class="card" style="--dc:${deptLook(p.dept).colour}" href="#project-${id}">
+    ${pri === 1 ? '<span class="prio">High</span>' : pri === 3 ? '<span class="prio low">Low</span>' : ''}
+    <h4>${p.icon ? `<span class="picon">${esc(p.icon)}</span>` : ''}${p.star ? '<span class="starmark" title="Starred">★</span> ' : ''}${esc(p.name)}</h4>
     ${path ? `<div class="path">${esc(path)}</div>` : ''}
     <div class="meta">${pill(p.status)}${p.owner ? `<span>${esc(p.owner)}</span>` : ''}${dueHtml(p.due, p.status)}</div>
     ${pr.total ? `<div class="bar" title="${pr.done} of ${pr.total} tasks done"><i style="width:${Math.round(pr.done / pr.total * 100)}%"></i></div><div class="meta">${pr.done}/${pr.total} tasks done</div>` : ''}
@@ -454,7 +632,7 @@ function renderOverview() {
   const cols = allDepts().map(d => [d, act.filter(([, p]) => p.dept === d).sort(byPriorityDue)]);
   const full = cols.filter(([, ps]) => ps.length), empty = cols.filter(([, ps]) => !ps.length);
   $('view').innerHTML = `
-    <div class="head"><div><h2>Overview</h2><p>Active projects by department, highest priority first.</p></div>
+    <div class="head"><div><h2>Overview</h2><p>All active projects by department, highest priority first. <a class="link" href="#focus">See just your top ${FOCUS_SIZE} on Focus ›</a></p></div>
       <div class="row" style="margin:0"><button class="btn ghost" data-act="export">Export to Excel</button>
         <button class="btn" data-act="newProject">+ New project</button></div></div>
     <div class="stats">
@@ -464,7 +642,7 @@ function renderOverview() {
       <a class="stat" href="#open-tasks"><b>${openTasks}</b><span>Open tasks</span></a>
     </div>
     ${full.length ? `<div class="board">${full.map(([d, ps]) => `
-      <section class="col"><h3><a href="#dept-${slug(d)}">${esc(d)}</a><span>${ps.length}</span></h3>
+      <section class="col" style="--dc:${deptLook(d).colour}"><h3><a href="#dept-${slug(d)}">${badge(d)}${esc(d)}</a><span>${ps.length}</span></h3>
         ${ps.map(([id, p]) => projectCard(id, p)).join('')}
       </section>`).join('')}</div>` : '<p class="loading">No active projects yet. Use the quick-add bar above to add one.</p>'}
     ${empty.length ? `<p class="empty-depts">Nothing active in: ${empty.map(([d]) => `<a href="#dept-${slug(d)}">${esc(d)}</a>`).join('')}</p>` : ''}`;
@@ -473,7 +651,8 @@ function renderOverview() {
 /* ---- 7b. DEPARTMENT: workstream › sub-category › project › tasks ---- */
 function taskRow(id, t, showProject) {
   const done = t.status === 'Done';
-  const bits = [t.owner && esc(t.owner), dueHtml(t.due, t.status), t.status !== 'Done' && t.status !== 'Not Started' && pill(t.status)].filter(Boolean);
+  const wait = t.waitOn && !isClosed(t.status) ? `<span class="waiting ${followUpDue(t) ? 'due' : ''}">Waiting on ${esc(t.waitOn)}${t.followUp ? ` · follow up ${esc(fmtDate(t.followUp))}` : ''}</span>` : '';
+  const bits = [t.owner && esc(t.owner), dueHtml(t.due, t.status), wait, t.repeat && !isClosed(t.status) && `<span class="rep">Repeats ${esc(t.repeat.toLowerCase())}</span>`, t.status !== 'Done' && t.status !== 'Not Started' && pill(t.status)].filter(Boolean);
   return `<li class="task ${done ? 'done' : ''} ${t.status === 'Cancelled' ? 'closed' : ''}">
     <input type="checkbox" ${done ? 'checked' : ''} data-act="toggleTask" data-id="${id}" aria-label="Mark done">
     <button class="txt" data-act="editTask" data-id="${id}">${t.step != null && t.step !== '' ? `<span class="step">${esc(t.step)}.</span>` : ''}${esc(t.text)}${t.notes ? `<br><small class="muted">${esc(t.notes)}</small>` : ''}${showProject && S.projects[t.project] ? `<br><small class="muted">${esc(S.projects[t.project].dept)} › ${esc(S.projects[t.project].name)}</small>` : ''}</button>
@@ -494,21 +673,26 @@ function renderDept(dept) {
     const ts = tasksOf(id).filter(([, t]) => showClosed || !isClosed(t.status));
     const hidden = tasksOf(id).length - ts.length;
     return `<article class="proj ${isClosed(p.status) ? 'closed' : ''}">
-      <div class="proj-top"><a href="#project-${id}">${esc(p.name)}</a>${pill(p.status)}</div>
-      <div class="meta"><span>P${p.priority || 2} ${esc(PRIORITIES[p.priority || 2])}</span>${p.owner ? `<span>${esc(p.owner)}</span>` : ''}${dueHtml(p.due, p.status)}</div>
+      <div class="proj-top"><a href="#project-${id}">${p.icon ? `<span class="picon">${esc(p.icon)}</span>` : ''}${p.star ? '<span class="starmark" title="Starred">★</span> ' : ''}${esc(p.name)}</a>${pill(p.status)}</div>
+      <div class="meta"><span>P${p.priority || 2} ${esc(PRIORITIES[p.priority || 2])}</span>${snoozed(p) ? `<span>Snoozed until ${esc(fmtDate(p.snooze))}</span>` : ''}${p.repeat ? `<span>Repeats ${esc(p.repeat.toLowerCase())}</span>` : ''}${p.owner ? `<span>${esc(p.owner)}</span>` : ''}${dueHtml(p.due, p.status)}</div>
       ${p.update ? `<p class="update">${esc(p.update)}</p>` : ''}
       ${ts.length ? `<ul class="tasks">${ts.map(([tid, t]) => taskRow(tid, t)).join('')}</ul>` : ''}
       <div class="row"><button class="link" data-act="newTask" data-id="${id}">+ Add task</button>
         ${hidden ? `<span class="muted" style="font-size:13px;align-self:center">${hidden} finished task${hidden > 1 ? 's' : ''} hidden</span>` : ''}</div>
     </article>`;
   };
+  const L = deptLook(dept);
+  document.body.style.setProperty('--dc', L.colour);
+  if (!S.lists.plainPages) document.body.classList.add('tinted');
   $('view').innerHTML = `
-    <div class="head"><div><h2>${esc(dept)}</h2>
-      <p>${ps.length - closedCount} active project${ps.length - closedCount === 1 ? '' : 's'}${closedCount ? ` · ${closedCount} finished` : ''}</p></div>
+    <div class="banner" style="--dc:${L.colour}">${L.pic ? `<div class="bg" style="background-image:url('${esc(L.pic)}')"></div>` : ''}
+    <div class="head"><div><h2>${badge(dept, true)}${esc(dept)}</h2>
+      <p>${ps.length - closedCount} active project${ps.length - closedCount === 1 ? '' : 's'}${closedCount ? ` · ${closedCount} finished` : ''} · <button class="link" data-act="deptForm" data-dept="${esc(dept)}" style="min-height:0;padding:0">Edit department</button></p></div>
       <div class="row" style="margin:0">
         <button class="btn ghost" data-act="toggleClosed">${showClosed ? 'Hide finished' : 'Show finished'}</button>
+        <button class="btn ghost" data-act="emailPick" data-dept="${esc(dept)}">Email…</button>
         <button class="btn ghost" data-act="export" data-dept="${esc(dept)}">Export to Excel</button>
-        <button class="btn" data-act="newProject" data-dept="${esc(dept)}">+ New project</button></div></div>
+        <button class="btn" data-act="newProject" data-dept="${esc(dept)}">+ New project</button></div></div></div>
     ${groups.length ? groups.map(([w, g]) => {
       const subOrder = ['', ...subsOf(dept, w)];
       g.forEach(([, p]) => { if (!subOrder.includes(p.sub || '')) subOrder.push(p.sub); });
@@ -523,11 +707,16 @@ function renderDept(dept) {
 function renderProject(id) {
   const p = S.projects[id];
   if (!p) { $('view').innerHTML = '<p class="loading">This project was deleted. <a href="#overview">Back to overview</a></p>'; return; }
-  const pr = progress(id);
+  const pr = progress(id), log = p.log || [];
   $('view').innerHTML = `
     <p style="margin:0 0 6px"><a href="#dept-${slug(p.dept)}" class="link">‹ ${esc(p.dept || 'Back')}</a></p>
-    <div class="head"><div><h2>${esc(p.name)}</h2>
-      <p>${esc([p.dept, p.ws, p.sub].filter(Boolean).join(' › '))}${p.updated ? ` · updated ${esc(fmtDate(p.updated))}` : ''}</p></div>${pill(p.status)}</div>
+    <div class="head"><div><h2>${p.icon ? `<span class="picon">${esc(p.icon)}</span>` : ''}${esc(p.name)}</h2>
+      <p>${esc([p.dept, p.ws, p.sub].filter(Boolean).join(' › '))}${p.updated ? ` · updated ${esc(fmtDate(p.updated))}` : ''} · ${pill(p.status)}${snoozed(p) ? ` · snoozed until ${esc(fmtDate(p.snooze))}` : ''}</p></div>
+      <div class="row" style="margin:0">
+        <button class="btn ghost ${p.star ? 'starred' : ''}" data-act="star" data-id="${id}" aria-pressed="${!!p.star}">${p.star ? '★ Starred' : '☆ Star'}</button>
+        <button class="btn ghost" data-act="snooze" data-id="${id}">${snoozed(p) ? 'Unsnooze' : 'Snooze…'}</button>
+        <button class="btn ghost" data-act="export" data-dept="${esc(p.dept)}" data-pid="${id}">Export tasks</button>
+        <button class="btn" data-act="emailOne" data-id="${id}">Email this project</button></div></div>
     <div class="form" id="pform" data-id="${id}">
       <label class="wide">Project name<input name="name" value="${esc(p.name)}"></label>
       <label>Department<select name="dept">${options(allDepts(), p.dept)}</select></label>
@@ -537,7 +726,12 @@ function renderProject(id) {
       <label>Status<select name="status">${options(STATUSES, p.status)}</select></label>
       <label>Priority<select name="priority">${[1, 2, 3].map(n => `<option value="${n}" ${n == (p.priority || 2) ? 'selected' : ''}>${n} · ${PRIORITIES[n]}</option>`).join('')}</select></label>
       <label>Due date<input type="date" name="due" value="${esc(p.due)}"></label>
-      <label class="wide">Latest update / next step<textarea name="update">${esc(p.update)}</textarea></label>
+      <label>Repeats<select name="repeat">${options(Object.keys(REPEATS), p.repeat || '', 'Does not repeat')}</select></label>
+      <div><span style="font-size:13px;font-weight:600;color:var(--muted)">Icon (optional)</span>
+        <button type="button" class="iconbtn" data-act="projIcon" data-id="${id}">${p.icon ? esc(p.icon) + ' <span>Change</span>' : '<span>Add icon</span>'}</button></div>
+      <label class="wide">Latest update / next step<textarea name="update">${esc(p.update)}</textarea>
+        <span class="hint">Each change is kept below with its date.</span></label>
+      ${log.length ? `<details class="wide hist" ${log.length > 1 ? 'open' : ''}><summary>Update history (${log.length})</summary><ul>${log.map(x => `<li><b>${esc(fmtDate(x.date) || 'Earlier')}</b> ${esc(x.text)}</li>`).join('')}</ul></details>` : ''}
       <label class="wide">Notes<textarea name="notes">${esc(p.notes)}</textarea></label>
     </div>
     <section class="section">
@@ -551,14 +745,20 @@ function renderProject(id) {
 /* Auto-save a project field when you change it */
 $('view').addEventListener('change', e => {
   const f = e.target.closest('#pform'); if (!f || !e.target.name) return;
-  const id = f.dataset.id, p = { ...S.projects[id] }, k = e.target.name;
+  const id = f.dataset.id, was = S.projects[id], p = { ...was }, k = e.target.name;
   p[k] = k === 'priority' ? Number(e.target.value) : e.target.value.trim();
   if (k === 'name' && !p.name) { toast('A project needs a name'); return; }
   if (k === 'dept') { p.ws = ''; p.sub = ''; }
   if (k === 'ws') p.sub = '';
+  if (k === 'update') p.log = logUpdate(p, p.update);
   p.updated = today();
   if (e.target.tagName === 'SELECT') e.target.blur();   // so the screen can refresh straight away
-  saveProject(id, p);
+  S.projects[id] = p;
+  if (k === 'status' && p.status === 'Done' && was.status !== 'Done' && p.repeat) {
+    const nid = repeatProject(id); change();
+    toast(`Done – the next “${S.projects[nid].name}” is set up for ${fmtDate(S.projects[nid].due)}`); return;
+  }
+  change();
 });
 
 /* ---- 7d. LISTS & BACKUP ---- */
@@ -573,7 +773,9 @@ function renderLists() {
     <div class="head"><div><h2>Lists &amp; backup</h2><p>One item per line. To rename or remove a department that has projects, use “Rename or delete a department” below so its projects move with it.</p></div></div>
     <div class="box" style="margin-bottom:16px"><h3>App name</h3>
       <div class="grid2" style="align-items:end"><label>Shown at the top of every screen<input id="lName" value="${esc(appName())}" maxlength="40"></label>
-        <button class="btn" data-act="saveName">Save name</button></div></div>
+        <button class="btn" data-act="saveName">Save name</button></div>
+      <label class="opt" style="margin-top:12px"><input type="checkbox" data-act="tint" ${S.lists.plainPages ? '' : 'checked'}> Tint each department's page in its colour</label>
+      <p class="hint" style="margin:4px 0 0">Colours, emoji and pictures are set per department: open its tab and choose “Edit department”.</p></div>
     <div class="cols2">
       <div class="box"><h3>Departments</h3><label>Order here is the order on the board<textarea id="lDepts">${esc(L.depts.join('\n'))}</textarea></label>
         <div class="row"><button class="btn" data-act="saveDepts">Save departments</button></div></div>
@@ -754,6 +956,89 @@ function renderInsights() {
     </div>`;
 }
 
+/* ---- 7g. FOCUS (home): your top few items right now, picked automatically ----
+   Order: overdue first (most late first), then due within DUE_SOON_DAYS, then High priority,
+   then projects with no update in QUIET_DAYS. Starred projects always show. On Hold and snoozed
+   projects go to "Parked". Each item shows its next open task, which you can tick off right there. */
+let focusAll = false;
+function nextStep(pid) {
+  return tasksOf(pid).filter(([, t]) => !isClosed(t.status) && (!t.waitOn || followUpDue(t)))
+    .sort(([, a], [, b]) => (a.due || '9').localeCompare(b.due || '9') || (a.step ?? 999) - (b.step ?? 999))[0];
+}
+function rankFocus() {
+  const act = activeProjects(), parked = act.filter(([, p]) => p.status === 'On Hold' || snoozed(p));
+  const live = act.filter(([, p]) => !(p.status === 'On Hold' || snoozed(p))).map(([id, p]) => {
+    const nt = nextStep(id), days = [daysLeft(p.due), nt ? daysLeft(nt[1].due) : null].filter(x => x !== null), worst = days.length ? Math.min(...days) : null, quiet = sinceUpdate(p);
+    let score = 0; const why = [];
+    if (worst !== null && worst < 0) { score += 1000 - worst; why.push(['late', `${-worst} day${worst === -1 ? '' : 's'} late`]); }
+    else if (worst !== null && worst <= DUE_SOON_DAYS) { score += 600 - worst; why.push(['soon', worst === 0 ? 'Due today' : `Due in ${worst} day${worst === 1 ? '' : 's'}`]); }
+    if ((p.priority || 2) === 1) { score += 300; why.push(['hi', 'High priority']); }
+    if (quiet !== null && quiet > QUIET_DAYS) { score += 100; if (!why.length) why.push(['quiet', `No update in ${quiet} days`]); }
+    if (p.star) why.unshift(['star', '★ Starred']);
+    return { id, p, nt, score, why };
+  }).sort((a, b) => b.score - a.score || (a.p.due || '9').localeCompare(b.p.due || '9'));
+  const stars = live.filter(x => x.p.star), picked = [...stars, ...live.filter(x => !x.p.star && x.score > 0).slice(0, Math.max(0, FOCUS_SIZE - stars.length))].sort((a, b) => b.score - a.score);
+  return { live, picked, parked, total: act.length };
+}
+function renderFocus() {
+  const { live, picked, parked, total } = rankFocus(), shown = focusAll ? live : picked, more = live.length - picked.length;
+  const follow = Object.entries(S.tasks).filter(([, t]) => followUpDue(t) && S.projects[t.project] && !isClosed(S.projects[t.project].status)).sort(([, a], [, b]) => a.followUp.localeCompare(b.followUp));
+  const item = (x, i) => { const t = x.nt && x.nt[1], tid = x.nt && x.nt[0];
+    return `<article class="fi" style="--dc:${deptLook(x.p.dept).colour}"><span class="num">${i + 1}</span>
+      <div><h3><a href="#project-${x.id}">${x.p.icon ? `<span class="picon">${esc(x.p.icon)}</span>` : ''}${esc(x.p.name)}</a></h3>
+        <div class="where">${esc([x.p.dept, x.p.ws, x.p.sub].filter(Boolean).join(' › '))}${x.p.owner ? ' · ' + esc(x.p.owner) : ''}</div>
+        ${x.why.length ? `<div class="why">${x.why.map(([c, w]) => `<span class="${c}">${esc(w)}</span>`).join('')}</div>` : ''}
+        ${t ? `<div class="next"><input type="checkbox" data-act="toggleTask" data-id="${tid}" aria-label="Mark “${esc(t.text.split('\n')[0])}” done">
+            <button class="ntxt" data-act="editTask" data-id="${tid}"><span class="muted">Next:</span> <b>${esc(t.text.split('\n')[0])}</b></button>
+            <small>${[t.owner, t.due && 'due ' + fmtDate(t.due)].filter(Boolean).map(esc).join(' · ')}</small></div>`
+          : `<div class="next none">No open tasks. <button class="link" data-act="newTask" data-id="${x.id}" style="min-height:0;padding:0">+ Add next step</button></div>`}</div>
+      <div class="fa"><button class="${x.p.star ? 'on' : ''}" data-act="star" data-id="${x.id}" aria-pressed="${!!x.p.star}">${x.p.star ? '★ Starred' : '☆ Star'}</button><button data-act="snooze" data-id="${x.id}">Snooze…</button></div></article>`; };
+  $('view').innerHTML = `
+    <div class="head"><div><h2>Focus</h2><p>${picked.length ? `Your top <b>${picked.length}</b> right now, from <b>${total}</b> active projects: overdue first, then due soon, high priority and anything gone quiet. Starred projects always show.` : `Nothing urgent right now across your ${total} active projects.`}</p></div>
+      <div class="row" style="margin:0"><button class="btn ghost" data-act="emailPick">Email…</button><a class="btn ghost linkbtn" href="#overview">Full board</a></div></div>
+    ${follow.length ? `<section class="follow"><h3>Follow-ups due (${follow.length})</h3>${follow.map(([tid, t]) => `<div class="frow">
+        <span><b>Follow up with ${esc(t.waitOn)}</b>: <button class="ntxt" data-act="editTask" data-id="${tid}">${esc(t.text.split('\n')[0])}</button>
+          <small>${esc(S.projects[t.project].name)} · since ${esc(fmtDate(t.followUp))}</small></span>
+        <span class="row" style="margin:0"><button class="btn ghost sm" data-act="laterFollow" data-id="${tid}">Remind me in a week</button><button class="btn ghost sm" data-act="doneWaiting" data-id="${tid}">No longer waiting</button></span></div>`).join('')}</section>` : ''}
+    <div class="fx">${shown.map(item).join('') || '<p class="loading">Nothing needs you right now. Everything is on track.</p>'}</div>
+    ${more > 0 || focusAll ? `<div class="more"><button class="btn ghost" data-act="focusAll">${focusAll ? `Show just the top ${picked.length}` : `Show ${more} more`}</button></div>` : ''}
+    ${parked.length ? `<details class="parked"><summary>Parked (${parked.length}): on hold or snoozed, out of the way until you need them</summary><ul>${parked.map(([id, p]) => `<li><a href="#project-${id}">${esc(p.name)}</a> · ${snoozed(p) ? `snoozed until ${esc(fmtDate(p.snooze))} <button class="link" data-act="unsnooze" data-id="${id}" style="min-height:0;padding:0 0 0 6px">Unsnooze</button>` : 'On Hold'}</li>`).join('')}</ul></details>` : ''}`;
+}
+
+/* ---- 7h. SEARCH RESULTS: every project and task that matches, including finished ones ---- */
+let sKind = 'all', sType = 'all', sDept = '';
+function findAll(q) {
+  const toks = norm(q).split(/\s+/).filter(Boolean); if (!toks.length) return [];
+  const hit = text => { const n = norm(text); return toks.every(t => n.includes(t)); };
+  const P = Object.entries(S.projects).filter(([, p]) => hit([p.name, p.update, p.notes, p.owner, p.dept, p.ws, p.sub, ...(p.log || []).map(x => x.text)].join(' ')))
+    .map(([id, p]) => ({ k: 'Project', id, p, name: p.name, status: p.status, when: p.due, path: [p.dept, p.ws, p.sub] }));
+  const T = Object.entries(S.tasks).filter(([, t]) => S.projects[t.project] && hit([t.text, t.notes, t.owner, t.waitOn].join(' ')))
+    .map(([id, t]) => { const p = S.projects[t.project]; return { k: 'Task', id, p, name: t.text.split('\n')[0], status: t.status, when: t.due, path: [p.dept, p.name] }; });
+  return [...P, ...T].sort((a, b) => (isClosed(a.status) - isClosed(b.status)) || (b.when || '').localeCompare(a.when || ''));
+}
+function hl(s, q) {
+  let out = esc(s);
+  norm(q).split(/\s+/).filter(Boolean).forEach(t => { out = out.replace(new RegExp('(' + esc(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![^<]*>)', 'ig'), '<mark>$1</mark>'); });
+  return out;
+}
+function renderSearch(raw) {
+  let q = ''; try { q = decodeURIComponent(raw); } catch { q = raw; }
+  const all = findAll(q), rows = all.filter(r => (sKind === 'all' || (sKind === 'finished') === isClosed(r.status)) && (sType === 'all' || r.k.toLowerCase() + 's' === sType) && (!sDept || r.p.dept === sDept));
+  const chip = (v, cur, label, act) => `<button class="fchip ${v === cur ? 'on' : ''}" data-act="${act}" data-v="${v}" aria-pressed="${v === cur}">${label}</button>`;
+  $('view').innerHTML = `
+    <div class="head"><div><h2>Search: “${esc(q)}”</h2><p>${rows.length} of ${all.length} matching projects and tasks, including finished ones.</p></div>
+      <div class="row" style="margin:0"><button class="btn ghost" data-act="exportSearch" data-q="${esc(q)}" ${rows.length ? '' : 'disabled'}>Export results to Excel</button></div></div>
+    <div class="chips">${chip('all', sKind, 'All', 'sKind')}${chip('active', sKind, 'Active', 'sKind')}${chip('finished', sKind, 'Finished', 'sKind')}
+      <span class="chipgap"></span>${chip('all', sType, 'Projects and tasks', 'sType')}${chip('projects', sType, 'Projects', 'sType')}${chip('tasks', sType, 'Tasks', 'sType')}
+      <select id="sDept" aria-label="Department" class="fsel">${options(allDepts(), sDept, 'Any department')}</select></div>
+    ${rows.length ? `<div class="res">${rows.map(r => `<div class="r" style="--dc:${deptLook(r.p.dept).colour}">${badge(r.p.dept)}
+      <span><span class="kind">${r.k}</span>${r.k === 'Project' ? `<a href="#project-${r.id}"><b>${hl(r.name, q)}</b></a>` : `<button class="ntxt" data-act="editTask" data-id="${r.id}"><b>${hl(r.name, q)}</b></button>`}
+        <small>${esc(r.path.filter(Boolean).join(' › '))}</small></span>
+      <span class="when">${pill(r.status)}${r.when ? `<small>${esc(fmtDate(r.when))}</small>` : ''}</span></div>`).join('')}</div>`
+      : `<p class="loading">${all.length ? 'Nothing matches these filters.' : 'Nothing found. Try fewer or shorter words.'}</p>`}`;
+}
+$('view').addEventListener('change', e => { if (e.target.id === 'sDept') { sDept = e.target.value; e.target.blur(); render(); } });
+
 /* =====================================================================
    8. BUTTON CLICKS — every button has data-act="something"
    ===================================================================== */
@@ -761,7 +1046,21 @@ const actions = {
   newProject: b => projectForm({ dept: b.dataset.dept || '' }),
   newTask: b => taskForm(b.dataset.id),
   editTask: b => taskForm(S.tasks[b.dataset.id].project, b.dataset.id),
-  toggleTask: b => { const t = { ...S.tasks[b.dataset.id] }; t.status = b.checked ? 'Done' : 'Not Started'; saveTask(b.dataset.id, t); },
+  toggleTask: b => completeTask(b.dataset.id, b.checked),
+  star: b => { const p = S.projects[b.dataset.id]; S.projects[b.dataset.id] = { ...p, star: !p.star }; change(); toast(p.star ? 'Unstarred' : 'Starred – it will always show on Focus'); },
+  snooze: b => snoozed(S.projects[b.dataset.id]) ? actions.unsnooze(b) : snoozeForm(b.dataset.id),
+  unsnooze: b => { S.projects[b.dataset.id] = { ...S.projects[b.dataset.id], snooze: '' }; change(); toast('Back on Focus'); },
+  focusAll: () => { focusAll = !focusAll; render(); },
+  laterFollow: b => { const t = S.tasks[b.dataset.id]; S.tasks[b.dataset.id] = { ...t, followUp: addDays(today(), 7) }; change(); toast(`We'll remind you on ${fmtDate(addDays(today(), 7))}`); },
+  doneWaiting: b => { const t = S.tasks[b.dataset.id]; S.tasks[b.dataset.id] = { ...t, waitOn: '', followUp: '' }; change(); toast('No longer waiting'); },
+  sKind: b => { sKind = b.dataset.v; render(); },
+  sType: b => { sType = b.dataset.v; render(); },
+  exportSearch: b => exportSearch(b.dataset.q).catch(e => toast(e.message)),
+  emailOne: b => emailForm([b.dataset.id]),
+  emailPick: b => emailPick(b.dataset.dept || ''),
+  deptForm: b => deptForm(b.dataset.dept),
+  projIcon: b => iconPicker(S.projects[b.dataset.id].icon || '', icon => { S.projects[b.dataset.id] = { ...S.projects[b.dataset.id], icon, updated: today() }; change(); }),
+  tint: b => { S.lists.plainPages = !b.checked; saveLists(); },
   toggleClosed: () => { showClosed = !showClosed; render(); },
   deleteProject: async b => {
     const p = S.projects[b.dataset.id];
@@ -774,7 +1073,7 @@ const actions = {
   saveWs: () => { if (!listDept) return; S.lists.ws[listDept] = lines('lWs'); saveLists(); toast('Workstreams saved'); },
   saveName: () => { S.lists.appName = $('lName').value.trim(); saveLists(); toast('Name saved'); },
   help: () => showHelp(),
-  export: b => exportForm(b.dataset.dept || ''),
+  export: b => exportForm(b.dataset.dept || '', b.dataset.pid || ''),
   renameDept: async () => {
     const to = $('dNew').value.trim(), from = editDept;
     if (!from || !to || to === from) { toast('Type a new name first'); return; }
@@ -857,16 +1156,40 @@ function suggestions(q) {
   if (!path.length) out.push({ kind: 'create', path: [], name: q.trim(), title: `Create department “${q.trim()}”`, sub: 'Adds a new department, then a project in it' });
   return out.slice(0, 8);
 }
-let sugg = [];
+/* The bar has two tabs: Add (the default) and Search (shortcut: press / anywhere) */
+let sugg = [], qaMode = 'add';
+function setMode(m, focus) {
+  qaMode = m; $('tabAdd').setAttribute('aria-selected', m === 'add'); $('tabFind').setAttribute('aria-selected', m === 'search');
+  const small = matchMedia('(max-width: 600px)').matches;
+  $('qa').placeholder = m === 'add' ? (small ? 'e.g. Finance Commission' : 'Quick add: type e.g. “Finance Commission”') : (small ? 'Search, incl. finished' : 'Search all projects and tasks, including finished…');
+  $('qa').setAttribute('aria-label', m === 'add' ? 'Quick add' : 'Search');
+  if (focus) $('qa').focus();
+  if (document.activeElement === $('qa')) showSuggestions();
+}
+$('tabAdd').onclick = () => setMode('add', true);
+setMode('add');
+$('tabFind').onclick = () => setMode('search', true);
 function showSuggestions() {
-  const q = $('qa').value; sugg = suggestions(q);
-  const list = $('qaList');
+  const q = $('qa').value, list = $('qaList');
+  if (qaMode === 'search') {
+    const f = q.trim().length >= 2 ? findAll(q) : [];
+    sugg = [...f.slice(0, 6).map(r => ({ kind: 'found', r })), ...(f.length ? [{ kind: 'all', q }] : [])];
+    list.innerHTML = q.trim().length < 2 ? '<div class="qa-hint">Type at least 2 letters. Finished projects and tasks are included.</div>'
+      : f.length ? `<div class="grp">Found ${f.length}</div>` + sugg.map((s, i) => s.kind === 'all' ? `<button type="button" data-i="${i}" class="all">See all ${f.length} result${f.length === 1 ? '' : 's'} ›</button>`
+        : `<button type="button" data-i="${i}"><span class="badge ${isClosed(s.r.status) ? 'done' : 'act'}">${isClosed(s.r.status) ? '✓ ' : ''}${esc(s.r.status || 'Not Started')}</span><span class="kind">${s.r.k}</span>${hl(s.r.name, q)}<small>${esc(s.r.path.filter(Boolean).join(' › '))}${s.r.when ? ' · ' + esc(fmtDate(s.r.when)) : ''}</small></button>`).join('')
+      : '<div class="qa-hint">Nothing found. Try fewer or shorter words.</div>';
+    list.classList.add('open'); return;
+  }
+  sugg = suggestions(q);
   list.innerHTML = q.trim() ? (sugg.map((s, i) => `<button type="button" data-i="${i}">${esc(s.title)}<small>${esc(s.sub)}</small></button>`).join('') || '<div class="qa-hint">No matches</div>')
-    : '<div class="qa-hint">Type a department and workstream, e.g. “Finance Commission”, or part of a project name to add a task.</div>';
+    : '<div class="qa-hint">Type a department and workstream, e.g. “Finance Commission”, or part of a project name to add a task. To find something, use the Search tab.</div>';
   list.classList.add('open');
 }
 function pick(s) {
+  const q = $('qa').value.trim();
   $('qa').value = ''; $('qaList').classList.remove('open'); $('qa').blur();
+  if (s.kind === 'all') { location.hash = 'search/' + encodeURIComponent(s.q.trim()); return; }
+  if (s.kind === 'found') { if (s.r.k === 'Project') location.hash = 'project-' + s.r.id; else taskForm(S.tasks[s.r.id].project, s.r.id); return; }
   if (s.kind === 'task') return taskForm(s.id);
   let path = s.path;
   if (s.kind === 'create') {
@@ -882,6 +1205,7 @@ function pick(s) {
 $('qa').addEventListener('input', showSuggestions);
 $('qa').addEventListener('focus', showSuggestions);
 $('qa').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && qaMode === 'search') { e.preventDefault(); if ($('qa').value.trim()) pick({ kind: 'all', q: $('qa').value }); return; }
   if (e.key === 'Enter' && sugg[0]) { e.preventDefault(); pick(sugg[0]); }
   if (e.key === 'Escape') { $('qaList').classList.remove('open'); $('qa').blur(); }
   if (e.key === 'ArrowDown') { e.preventDefault(); $('qaList').querySelector('button')?.focus(); }
@@ -891,13 +1215,21 @@ $('qaList').addEventListener('keydown', e => {
   if (e.key === 'ArrowDown') { e.preventDefault(); document.activeElement.nextElementSibling?.focus(); }
   if (e.key === 'ArrowUp') { e.preventDefault(); (document.activeElement.previousElementSibling || $('qa')).focus(); }
 });
-document.addEventListener('pointerdown', e => { if (!e.target.closest('.qa')) $('qaList').classList.remove('open'); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.qa') && !e.target.closest('.qtabs')) $('qaList').classList.remove('open'); });
+// Press / anywhere (when not typing) to jump into Search
+document.addEventListener('keydown', e => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.querySelector('dialog[open]')) return;
+  e.preventDefault(); setMode('search', true);
+});
 
 /* =====================================================================
-   10. POP-UP FORMS — new project, add/edit task, confirm
+   10. POP-UP FORMS — new project, add/edit task, snooze, icons, department, confirm
    ===================================================================== */
+/* Every pop-up uses the same form: clear the last one's handlers first */
+const openDlg = () => { if (!$('dlg').open) $('dlg').showModal(); };
+function formReset() { const f = $('dlgForm'); f.onclick = f.onchange = f.onsubmit = f.oninput = null; $('dlg').classList.remove('wide'); return f; }
 function projectForm(pre) {
-  const f = $('dlgForm');
+  const f = formReset();
   const draw = v => {
     f.innerHTML = `<h3>New project</h3>
       <label>Project name<input name="name" required value="${esc(v.name || '')}"></label>
@@ -921,34 +1253,125 @@ function projectForm(pre) {
     saveProject(id, { name: v.name.trim(), dept: v.dept, ws: v.ws, sub: v.sub, owner: v.owner, status: v.status, priority: Number(v.priority), due: v.due, update: '', notes: '', updated: today() });
     $('dlg').close(); toast('Project added'); location.hash = 'project-' + id;
   };
-  $('dlg').showModal();
+  openDlg();
   if (!pre.name) f.querySelector('[name=name]').focus();
 }
 function taskForm(pid, tid) {
   const t = tid ? S.tasks[tid] : { status: 'Not Started', owner: S.projects[pid]?.owner || '' };
-  const f = $('dlgForm');
+  const f = formReset();
   f.innerHTML = `<h3>${tid ? 'Edit task' : 'New task'}</h3><p class="muted" style="margin:-6px 0 0">${S.projects[pid] ? `<a href="#project-${pid}" data-close>${esc(S.projects[pid].name)} ›</a>` : ''}</p>
     <label>Task<textarea name="text" required>${esc(t.text || '')}</textarea></label>
     <div class="grid2"><label>Owner<select name="owner">${options(S.lists.owners, t.owner, '— none —')}</select></label>
       <label>Status<select name="status">${options(STATUSES, t.status)}</select></label></div>
     <div class="grid2"><label>Due date<input type="date" name="due" value="${esc(t.due || '')}"></label>
       <label>Step # (optional order)<input type="number" min="1" name="step" value="${esc(t.step ?? '')}"></label></div>
+    <fieldset class="waitbox"><legend>Waiting on someone? <span class="muted">(optional)</span></legend>
+      <div class="grid2"><label>Waiting on<input name="waitOn" list="ownerList" value="${esc(t.waitOn || '')}" placeholder="e.g. ZLCF - Mandy"></label>
+        <label>Follow up on<input type="date" name="followUp" value="${esc(t.followUp || '')}"></label></div>
+      <datalist id="ownerList">${S.lists.owners.map(o => `<option value="${esc(o)}">`).join('')}</datalist>
+      <p class="hint" style="margin:6px 0 0">On the follow-up date it shows at the top of Focus.</p></fieldset>
+    <label>Repeats<select name="repeat">${options(Object.keys(REPEATS), t.repeat || '', 'Does not repeat')}</select></label>
     <label>Notes<textarea name="notes">${esc(t.notes || '')}</textarea></label>
     <div class="row" style="justify-content:space-between">
       ${tid ? '<button type="button" class="btn danger" data-del>Delete</button>' : '<span></span>'}
       <span class="row" style="margin:0"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">${tid ? 'Save' : 'Add task'}</button></span></div>`;
-  f.onchange = null;
+  f.onchange = e => { if (e.target.name === 'waitOn' && e.target.value && !f.elements.followUp.value) f.elements.followUp.value = addDays(today(), 7); };
   f.onsubmit = e => {
     e.preventDefault();
     const v = Object.fromEntries(new FormData(f)); if (!v.text.trim()) return;
-    saveTask(tid || newId('t'), { project: pid, text: v.text.trim(), owner: v.owner, status: v.status, due: v.due, step: v.step === '' ? null : Number(v.step), notes: v.notes.trim() });
-    if (S.projects[pid]) saveProject(pid, { ...S.projects[pid], updated: today() });
-    $('dlg').close(); toast(tid ? 'Task saved' : 'Task added');
+    const id = tid || newId('t'), wasDone = tid && S.tasks[tid].status === 'Done';
+    S.tasks[id] = { project: pid, text: v.text.trim(), owner: v.owner, status: v.status, due: v.due, step: v.step === '' ? null : Number(v.step), notes: v.notes.trim(),
+      waitOn: v.waitOn.trim(), followUp: v.waitOn.trim() ? v.followUp : '', repeat: v.repeat };
+    $('dlg').close();
+    if (v.status === 'Done' && !wasDone) { S.tasks[id].status = 'Not Started'; completeTask(id); return; }   // handles repeats
+    if (S.projects[pid]) S.projects[pid] = { ...S.projects[pid], updated: today() };
+    change(); toast(tid ? 'Task saved' : 'Task added');
   };
   const del = f.querySelector('[data-del]');
   if (del) del.onclick = () => { deleteTask(tid); $('dlg').close(); toast('Task deleted'); };
-  $('dlg').showModal();
+  openDlg();
   if (!tid) f.querySelector('[name=text]').focus();
+}
+/* Snooze a project off Focus until a date */
+function snoozeForm(id) {
+  const p = S.projects[id], f = formReset();
+  f.innerHTML = `<h3>Snooze project</h3><p class="muted" style="margin:-6px 0 0">${esc(p.name)}</p>
+    <p style="margin:0">It moves to <b>Parked</b> on Focus and comes back by itself on the date you pick.</p>
+    <div class="chips">${SNOOZE_OPTIONS.map(([l, n]) => `<button type="button" class="fchip" data-days="${n}">${l}</button>`).join('')}</div>
+    <label>Or until<input type="date" name="until" min="${addDays(today(), 1)}" value="${addDays(today(), 7)}"></label>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Snooze</button></div>`;
+  const go = d => { S.projects[id] = { ...p, snooze: d }; $('dlg').close(); change(); toast(`Snoozed until ${fmtDate(d)}`); };
+  f.onclick = e => { const b = e.target.closest('[data-days]'); if (b) go(addDays(today(), +b.dataset.days)); };
+  f.onsubmit = e => { e.preventDefault(); const d = f.elements.until.value; if (d && d > today()) go(d); };
+  openDlg();
+}
+/* Pick an emoji (or none). Used for departments and projects. */
+function iconPicker(current, done) {
+  const f = formReset();
+  f.innerHTML = `<h3>Choose an icon</h3>
+    <div class="egrid">${ICONS.map(e => `<button type="button" class="${e === current ? 'on' : ''}" data-e="${e}">${e}</button>`).join('')}</div>
+    <label>Or paste any emoji<input name="custom" maxlength="8" value="${ICONS.includes(current) ? '' : esc(current)}"></label>
+    <div class="row" style="justify-content:space-between"><button type="button" class="btn ghost" data-e="">No icon</button>
+      <span class="row" style="margin:0"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Use pasted emoji</button></span></div>`;
+  f.onclick = e => { const b = e.target.closest('[data-e]'); if (b) { $('dlg').close(); done(b.dataset.e); } };
+  f.onsubmit = e => { e.preventDefault(); const v = f.elements.custom.value.trim(); $('dlg').close(); done(v); };
+  openDlg();
+}
+/* Edit department: name, colour, and an optional emoji or picture */
+function shrinkPicture(file) {
+  return new Promise((ok, fail) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const w = Math.min(640, img.naturalWidth), h = Math.round(img.naturalHeight * w / img.naturalWidth), c = document.createElement('canvas');
+      c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.72)); };
+    img.onerror = () => fail(new Error('That file is not a picture the browser can open'));
+    img.src = url;
+  });
+}
+function deptForm(d) {
+  const f = formReset(), draft = { ...deptLook(d), showIcons: false, name: d };
+  const draw = () => {
+    f.innerHTML = `<h3>Edit department</h3>
+      <label>Name<input name="name" value="${esc(draft.name)}" required></label>
+      <div><span class="flabel">Colour</span><div class="swatches">${DEPT_COLOURS.map(c => `<button type="button" class="${c === draft.colour ? 'on' : ''}" data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}</div></div>
+      <div><span class="flabel">Badge</span>
+        <div class="row" style="margin:0;align-items:center">${badge(d, true, draft)}<span class="muted" style="font-size:14px">${draft.pic ? 'Your picture' : draft.icon ? 'Emoji' : 'First letter (the default)'}</span></div>
+        <div class="row"><button type="button" class="btn ghost" data-icons>${draft.showIcons ? 'Hide emoji' : draft.icon ? 'Change emoji' : 'Use an emoji'}</button>
+          <label class="btn ghost filebtn">${draft.pic ? 'Change picture' : 'Use a picture'}<input type="file" accept="image/*" data-pic hidden></label>
+          ${draft.icon || draft.pic ? '<button type="button" class="link" data-plain style="color:var(--claret)">Back to first letter</button>' : ''}</div>
+        ${draft.showIcons ? `<div class="egrid" style="margin-top:10px">${ICONS.map(e => `<button type="button" class="${e === draft.icon ? 'on' : ''}" data-e="${e}">${e}</button>`).join('')}</div>
+          <label style="margin-top:8px">Or paste any emoji<input data-custom maxlength="8" value="${ICONS.includes(draft.icon) ? '' : esc(draft.icon)}"></label>` : ''}
+        <p class="hint" style="margin:6px 0 0">A picture also shows faintly behind the department's banner. It's shrunk automatically to keep your data file small.</p></div>
+      <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save</button></div>`;
+  };
+  const keepName = () => { if (f.elements.name) draft.name = f.elements.name.value; };
+  draw();
+  f.onclick = e => {
+    const c = e.target.closest('[data-c]'), em = e.target.closest('[data-e]');
+    if (c) { keepName(); draft.colour = c.dataset.c; draw(); }
+    else if (em) { keepName(); draft.icon = em.dataset.e; draft.pic = ''; draft.showIcons = false; draw(); }
+    else if (e.target.closest('[data-icons]')) { keepName(); draft.showIcons = !draft.showIcons; draw(); }
+    else if (e.target.closest('[data-plain]')) { keepName(); draft.icon = ''; draft.pic = ''; draw(); }
+  };
+  f.onchange = async e => {
+    if (e.target.matches('[data-custom]') && e.target.value.trim()) { keepName(); draft.icon = e.target.value.trim(); draft.pic = ''; draw(); return; }
+    if (!e.target.matches('[data-pic]') || !e.target.files[0]) return;
+    try { keepName(); draft.pic = await shrinkPicture(e.target.files[0]); draft.icon = ''; draw(); } catch (err) { toast(err.message); }
+  };
+  f.onsubmit = async e => {
+    e.preventDefault(); keepName();
+    const to = draft.name.trim(); if (!to) return;
+    S.lists.deptLook = { ...(S.lists.deptLook || {}), [d]: { colour: draft.colour, icon: draft.icon, pic: draft.pic } };
+    if (to !== d) {
+      const merging = allDepts().includes(to);
+      $('dlg').close();
+      if (!await ask(merging ? `Merge “${d}” into “${to}”? Its projects, workstreams and sub-categories move to “${to}”.` : `Rename “${d}” to “${to}”? Its projects move with it.`, merging ? 'Merge' : 'Rename')) { saveLists(); return; }
+      moveDept(d, to);
+      const m = { ...S.lists.deptLook }; if (!merging) m[to] = m[d]; delete m[d]; S.lists.deptLook = m;
+      change(); location.hash = 'dept-' + slug(to); toast(merging ? 'Departments merged' : 'Department renamed'); return;
+    }
+    $('dlg').close(); saveLists(); toast('Department saved');
+  };
+  openDlg();
 }
 $('dlg').addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target === $('dlg')) $('dlg').close(); });
 
@@ -994,8 +1417,8 @@ function deptCounts(d) {
 /* =====================================================================
    12. EXPORT TO EXCEL
    Uses the free SheetJS library, loaded only when you export (so the
-   app still opens offline). Makes one .xlsx with two sheets:
-   Projects and Tasks. Columns are listed in projectCols / taskCols.
+   app still opens offline). Makes one .xlsx with a Projects sheet and a
+   Tasks sheet (or Tasks only). Columns are listed in projectCols / taskCols.
    ===================================================================== */
 const XLSX_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
 const XLSX_SRI = 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw';
@@ -1017,50 +1440,71 @@ const projectCols = [
   ['Days left', 9, (id, p) => isClosed(p.status) || !p.due ? '' : daysLeft(p.due)],
   ['Tasks done', 11, id => { const r = progress(id); return r.total ? `${r.done} of ${r.total}` : ''; }],
   ['Latest update / next step', 50, (id, p) => p.update], ['Notes', 40, (id, p) => p.notes], ['Last updated', 12, (id, p) => xDate(p.updated)],
+  ['Starred', 8, (id, p) => p.star ? 'Yes' : ''], ['Snoozed until', 12, (id, p) => snoozed(p) ? xDate(p.snooze) : ''], ['Repeats', 10, (id, p) => p.repeat || ''],
+  ['Update history', 60, (id, p) => (p.log || []).slice(1).map(x => `${x.date}: ${x.text}`).join('\n')],
 ];
 const taskCols = [
   ['Department', 18, (t, p) => p.dept], ['Workstream', 18, (t, p) => p.ws], ['Sub-category', 16, (t, p) => p.sub],
   ['Project', 36, (t, p) => p.name], ['Step', 6, t => t.step ?? ''], ['Task', 60, t => t.text], ['Owner', 18, t => t.owner],
-  ['Status', 12, t => t.status], ['Due date', 12, t => xDate(t.due)], ['Notes', 40, t => t.notes],
+  ['Status', 12, t => t.status], ['Due date', 12, t => xDate(t.due)], ['Waiting on', 18, t => t.waitOn || ''], ['Follow up', 12, t => xDate(t.followUp)],
+  ['Repeats', 10, t => t.repeat || ''], ['Notes', 40, t => t.notes],
 ];
-async function exportExcel(dept, withFinished) {
+async function exportExcel({ dept = '', pid = '', mode = 'both', withFinished = false } = {}) {
   await loadXlsx();
   const order = allDepts();
   const ps = Object.entries(S.projects)
-    .filter(([, p]) => (!dept || p.dept === dept) && (withFinished || !isClosed(p.status)))
+    .filter(([id, p]) => pid ? id === pid : (!dept || p.dept === dept) && (withFinished || !isClosed(p.status)))
     .sort(([, a], [, b]) => order.indexOf(a.dept) - order.indexOf(b.dept) || (a.ws || '').localeCompare(b.ws || '') ||
       (a.sub || '').localeCompare(b.sub || '') || (a.priority || 2) - (b.priority || 2) || (a.due || '9').localeCompare(b.due || '9'));
   const pRows = ps.map(([id, p]) => projectCols.map(c => c[2](id, p)));
   const tRows = ps.flatMap(([id, p]) => tasksOf(id).filter(([, t]) => withFinished || !isClosed(t.status)).map(([, t]) => taskCols.map(c => c[2](t, p))));
   const wb = XLSX.utils.book_new();
-  const sheet = (cols, rows, name) => {
-    const ws = XLSX.utils.aoa_to_sheet([cols.map(c => c[0]), ...rows], { cellDates: true, dateNF: 'yyyy-mm-dd' });
-    ws['!cols'] = cols.map(c => ({ wch: c[1] }));
-    if (rows.length) ws['!autofilter'] = { ref: ws['!ref'] };
-    XLSX.utils.book_append_sheet(wb, ws, name);
-  };
-  sheet(projectCols, pRows, 'Projects');
-  sheet(taskCols, tRows, 'Tasks');
-  const label = (dept || 'All departments').replace(/[^\p{L}\p{N} ._-]/gu, '').trim();
-  XLSX.writeFile(wb, `${fileSafe(appName())} - ${label} - ${today()}.xlsx`);
-  return { p: pRows.length, t: tRows.length };
+  if (mode !== 'tasks') xlSheet(wb, projectCols, pRows, 'Projects');
+  xlSheet(wb, taskCols, tRows, 'Tasks');
+  const label = pid ? S.projects[pid].name : dept || 'All departments';
+  XLSX.writeFile(wb, `${fileSafe(appName())} - ${fileSafe(label)}${mode === 'tasks' ? ' tasks' : ''} - ${today()}.xlsx`);
+  return { p: mode === 'tasks' ? 0 : pRows.length, t: tRows.length };
 }
-function exportForm(dept) {
-  const f = $('dlgForm');
-  f.innerHTML = `<h3>Export to Excel</h3>
-    <label>What to export<select name="dept"><option value="">Entire planner (all departments)</option>${options(allDepts(), dept)}</select></label>
-    <label style="display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" name="all" style="width:22px;height:22px;min-height:0;margin:0"> Include finished projects and tasks (Done, Cancelled)</label>
-    <p class="muted" style="margin:0;font-size:14px">You'll get one Excel file with a Projects sheet and a Tasks sheet.</p>
-    <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Download Excel file</button></div>`;
-  f.onchange = null;
+function xlSheet(wb, cols, rows, name) {
+  const ws = XLSX.utils.aoa_to_sheet([cols.map(c => c[0]), ...rows], { cellDates: true, dateNF: 'yyyy-mm-dd' });
+  ws['!cols'] = cols.map(c => ({ wch: c[1] }));
+  if (rows.length) ws['!autofilter'] = { ref: ws['!ref'] };
+  XLSX.utils.book_append_sheet(wb, ws, name);
+}
+/* Export the search results that are on screen */
+async function exportSearch(q) {
+  await loadXlsx();
+  const rows = findAll(q).filter(r => (sKind === 'all' || (sKind === 'finished') === isClosed(r.status)) && (sType === 'all' || r.k.toLowerCase() + 's' === sType) && (!sDept || r.p.dept === sDept));
+  const wb = XLSX.utils.book_new();
+  const ps = rows.filter(r => r.k === 'Project'), ts = rows.filter(r => r.k === 'Task');
+  if (ps.length || sType !== 'tasks') xlSheet(wb, projectCols, ps.map(r => projectCols.map(c => c[2](r.id, r.p))), 'Projects');
+  if (ts.length || sType !== 'projects') xlSheet(wb, taskCols, ts.map(r => taskCols.map(c => c[2](S.tasks[r.id], r.p))), 'Tasks');
+  XLSX.writeFile(wb, `${fileSafe(appName())} - search ${fileSafe(q)} - ${today()}.xlsx`);
+  toast(`Exported ${ps.length} projects and ${ts.length} tasks`);
+}
+function exportForm(dept, pid) {
+  const f = formReset(), v = { dept: dept || '', pid: pid || '', mode: pid ? 'tasks' : 'both', all: pid ? isClosed(S.projects[pid]?.status) : false };
+  const draw = () => {
+    const ps = Object.entries(S.projects).filter(([, p]) => p.dept === v.dept).sort(([, a], [, b]) => isClosed(a.status) - isClosed(b.status) || a.name.localeCompare(b.name));
+    f.innerHTML = `<h3>Export to Excel</h3>
+      <label>Department<select name="dept"><option value="">Entire planner (all departments)</option>${options(allDepts(), v.dept)}</select></label>
+      ${v.dept ? `<label>Project<select name="pid"><option value="">All projects in ${esc(v.dept)}</option>${ps.map(([id, p]) => `<option value="${id}" ${id === v.pid ? 'selected' : ''}>${esc(p.name)}${isClosed(p.status) ? ' (finished)' : ''}</option>`).join('')}</select></label>` : ''}
+      <fieldset class="plain"><legend class="flabel">What to include</legend>
+        <label class="opt"><input type="radio" name="mode" value="both" ${v.mode === 'both' ? 'checked' : ''}> Projects and their tasks (two sheets)</label>
+        <label class="opt"><input type="radio" name="mode" value="tasks" ${v.mode === 'tasks' ? 'checked' : ''}> Tasks only: one row per task, with its project, department and workstream</label></fieldset>
+      <label class="opt"><input type="checkbox" name="all" ${v.all ? 'checked' : ''}> Include finished projects and tasks (Done, Cancelled)</label>
+      <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Download Excel file</button></div>`;
+  };
+  draw();
+  f.onchange = e => { const n = e.target.name; if (n === 'dept') { v.dept = e.target.value; v.pid = ''; draw(); } else if (n === 'pid') v.pid = e.target.value; else if (n === 'mode') v.mode = e.target.value; else if (n === 'all') v.all = e.target.checked; };
   f.onsubmit = async e => {
     e.preventDefault();
-    const v = new FormData(f), btn = f.querySelector('button:not([type=button])');
+    const btn = f.querySelector('button:not([type=button])');
     btn.disabled = true; btn.textContent = 'Preparing…';
-    try { const n = await exportExcel(v.get('dept'), v.get('all') === 'on'); $('dlg').close(); toast(`Exported ${n.p} projects and ${n.t} tasks`); }
+    try { const n = await exportExcel({ dept: v.dept, pid: v.pid, mode: v.mode, withFinished: v.all }); $('dlg').close(); toast(v.mode === 'tasks' ? `Exported ${n.t} tasks` : `Exported ${n.p} projects and ${n.t} tasks`); }
     catch (err) { toast(err.message); btn.disabled = false; btn.textContent = 'Download Excel file'; }
   };
-  $('dlg').showModal();
+  openDlg();
 }
 
 /* =====================================================================
@@ -1075,21 +1519,24 @@ const HELP_LEVELS = [   // [name, what it is, example]
   ['Task', 'The steps that get a project done; tick them off as you go', 'Pull the client list'],
 ];
 const HELP_SCREENS = [
+  ['Focus (home)', `Your top ${FOCUS_SIZE} right now: overdue first, then due soon, high priority and anything gone quiet. Tick off each one's next step right there. Star a project to keep it here; snooze one to park it until a date. Follow-ups you're waiting on show at the top when they're due.`],
   ['Overview', 'The big picture: one column per department with its active projects. Tap a number at the top to see that list.'],
   ['Insights', 'Charts of your live data: work by department, deadlines, workload by owner, task progress and stale projects. Tap any bar to see that list.'],
   ['Department tabs', 'One department in detail: its workstreams, sub-categories, projects and their tasks.'],
   ['Project page', 'Everything about one project. Change any field and it saves; add, edit or tick off tasks.'],
   ['Lists & backup', 'Edit departments, workstreams, owners and the app name; back up, restore, rename or delete departments.'],
+  ['Search', 'Switch the top bar to Search (or press /) to find any project or task, including finished ones.'],
 ];
 const HELP_TIPS = [
   'Quick add: type words like “Finance Commission” and pick where the new project or task should go.',
-  'Tap the box next to a task to mark it done.',
-  'Coloured edges show priority: red = high, orange = medium, blue = low.',
+  'Tap the box next to a task to mark it done. A repeating task adds its next one automatically.',
+  'Each card’s coloured edge is its department’s colour. “High” or “Low” labels show priority. Change a department’s colour, emoji or picture with “Edit department” on its page.',
+  'Waiting on someone? Put their name and a follow-up date on the task; it shows on Focus on that date.',
+  'Email this project (on a project page, or Email… on Focus) copies a tidy summary and opens a new email: just paste with Ctrl+V.',
   'Download a backup to OneDrive regularly; it’s also how you move data to your other device.',
 ];
 function showHelp() {
-  const f = $('dlgForm');
-  f.onchange = null;
+  const f = formReset();
   f.onsubmit = e => { e.preventDefault(); $('dlg').close(); };
   f.innerHTML = `<h3 tabindex="-1" style="outline:none">How ${esc(appName())} is organised</h3>
     <p class="muted" style="margin:0">Work is filed in five levels, from the big picture down to the small details.</p>
@@ -1102,7 +1549,7 @@ function showHelp() {
     <h4>Quick tips</h4>
     <ul>${HELP_TIPS.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
     <div class="row" style="justify-content:flex-end"><button class="btn">Got it</button></div>`;
-  $('dlg').showModal();
+  openDlg();
   f.querySelector('h3').focus(); $('dlg').scrollTop = 0;   // open at the top, on the diagram
 }
 
@@ -1225,6 +1672,101 @@ document.addEventListener('change', async e => {
   const data = await readBackupFile(e.target.files[0]);
   if (data) { replaceAll(data); markBackedUp(); location.hash = 'overview'; render(); toast('Data loaded'); }
 });
+
+/* =====================================================================
+   16. EMAIL THIS PROJECT — a tidy summary to paste into an email
+   "Copy & open email" copies a formatted summary and opens a new email
+   (with the To and Subject filled in); press Ctrl+V in the message.
+   Email programs ignore page styles, so the summary is built from plain
+   tables with the styling written on each element.
+   ===================================================================== */
+const MAIL = { font: 'font-family:Segoe UI,Arial,sans-serif;', ink: '#18233a', muted: '#5b6678', line: '#dde2ea',
+  status: { 'Not Started': ['#eef1f5', '#4b5565'], 'In Progress': ['#e3edfc', '#1d5bbf'], 'On Hold': ['#fdf0dc', '#9a5b00'], 'Done': ['#e3f4ea', '#1f6b40'], 'Cancelled': ['#f1f1f1', '#777777'] } };
+const firstLine = (t, n = 160) => { const s = String(t || '').split('\n')[0].trim(); return s.length > n ? s.slice(0, s.lastIndexOf(' ', n) > 60 ? s.lastIndexOf(' ', n) : n) + '…' : s; };
+function emailHtml(ids, openOnly) {
+  const F = MAIL.font;
+  const chip = st => { const [bg, fg] = MAIL.status[st] || MAIL.status['Not Started']; return `<span style="${F}background:${bg};color:${fg};font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;white-space:nowrap">${esc(st || 'Not Started')}</span>`; };
+  const due = (d, st) => { if (!d) return '—'; const n = daysLeft(d), late = n < 0 && !isClosed(st); return `<span style="color:${late ? '#b42318' : MAIL.ink};${late ? 'font-weight:600' : ''}">${esc(fmtDate(d))}${late ? ` (${-n}d late)` : ''}</span>`; };
+  const one = id => {
+    const p = S.projects[id], all = tasksOf(id).map(([, t]) => t).filter(t => t.status !== 'Cancelled').sort((a, b) => isClosed(a.status) - isClosed(b.status));
+    const done = all.filter(t => isClosed(t.status)).length, shown = openOnly ? all.filter(t => !isClosed(t.status)) : all, pct = all.length ? Math.round(done / all.length * 100) : 0;
+    return `<table cellpadding="0" cellspacing="0" style="${F}width:100%;max-width:680px;border:1px solid ${MAIL.line};border-left:4px solid ${deptLook(p.dept).colour};margin:0 0 18px">
+      <tr><td style="padding:14px 16px 6px"><div style="font-size:18px;font-weight:700;color:${MAIL.ink}">${esc(p.name)}</div>
+        <div style="font-size:13px;color:${MAIL.muted};margin-top:2px">${esc([p.dept, p.ws, p.sub].filter(Boolean).join(' › '))}</div></td></tr>
+      <tr><td style="padding:6px 16px"><table cellpadding="0" cellspacing="0" style="${F}font-size:14px;color:${MAIL.ink}"><tr>
+        <td style="padding:0 18px 0 0;vertical-align:top"><span style="color:${MAIL.muted}">Status</span><br>${chip(p.status)}</td>
+        <td style="padding:0 18px 0 0;vertical-align:top"><span style="color:${MAIL.muted}">Owner</span><br>${esc(p.owner || '—')}</td>
+        <td style="padding:0 18px 0 0;vertical-align:top"><span style="color:${MAIL.muted}">Due</span><br>${due(p.due, p.status)}</td>
+        <td style="padding:0;vertical-align:top"><span style="color:${MAIL.muted}">Progress</span><br>${all.length ? `<b>${done} of ${all.length}</b> tasks done (${pct}%)` : 'No tasks yet'}</td></tr></table></td></tr>
+      ${p.update ? `<tr><td style="padding:8px 16px"><div style="background:#f3f5f8;padding:8px 10px;font-size:14px;color:${MAIL.ink}"><b>Latest update${(p.log || [])[0]?.date ? ' (' + esc(fmtDate(p.log[0].date)) + ')' : ''}:</b> ${esc(p.update)}</div></td></tr>` : ''}
+      ${shown.length ? `<tr><td style="padding:6px 16px 14px"><table cellpadding="0" cellspacing="0" style="${F}width:100%;border-collapse:collapse;font-size:13px">
+        <tr style="background:${MAIL.ink};color:#ffffff"><td style="padding:6px 8px;width:22px"></td><td style="padding:6px 8px;font-weight:600">${openOnly ? 'Open tasks' : 'Tasks'}</td><td style="padding:6px 8px;font-weight:600">Owner</td><td style="padding:6px 8px;font-weight:600">Due</td><td style="padding:6px 8px;font-weight:600">Status</td></tr>
+        ${shown.map((t, i) => `<tr style="background:${i % 2 ? '#f7f8fa' : '#ffffff'};border-bottom:1px solid #e6e9ef"><td style="padding:6px 8px;color:${isClosed(t.status) ? '#1f6b40' : '#9aa3b2'};font-size:15px">${isClosed(t.status) ? '✔' : '○'}</td>
+          <td style="padding:6px 8px;color:${isClosed(t.status) ? '#6b7485' : MAIL.ink}">${esc(firstLine(t.text))}${t.waitOn && !isClosed(t.status) ? `<br><span style="color:#9a5b00;font-size:12px">Waiting on ${esc(t.waitOn)}</span>` : ''}</td>
+          <td style="padding:6px 8px;white-space:nowrap">${esc(t.owner || '—')}</td><td style="padding:6px 8px;white-space:nowrap">${due(t.due, t.status)}</td><td style="padding:6px 8px">${chip(t.status)}</td></tr>`).join('')}
+      </table>${openOnly && done ? `<div style="font-size:12px;color:${MAIL.muted};margin-top:6px">${done} completed task${done > 1 ? 's' : ''} not shown.</div>` : ''}</td></tr>` : ''}
+    </table>`;
+  };
+  return `<div style="${F}color:${MAIL.ink}"><p style="font-size:14px;margin:0 0 14px">Hi,<br><br>Here's the latest on ${ids.length > 1 ? `these ${ids.length} projects` : 'this project'}:</p>${ids.map(one).join('')}<p style="font-size:12px;color:#8a93a3;margin:4px 0 0">Summary from ${esc(appName())} · ${esc(fmtDate(today()))}</p></div>`;
+}
+function emailText(ids, openOnly) {   // plain-text copy, for email programs that don't accept formatting
+  return 'Hi,\n\nHere\'s the latest:\n\n' + ids.map(id => {
+    const p = S.projects[id], ts = tasksOf(id).map(([, t]) => t).filter(t => t.status !== 'Cancelled' && (!openOnly || !isClosed(t.status)));
+    return `${p.name} (${p.status || 'Not Started'}${p.owner ? ', ' + p.owner : ''}${p.due ? ', due ' + fmtDate(p.due) : ''})\n${p.update ? 'Latest update: ' + p.update + '\n' : ''}` + ts.map(t => `  ${isClosed(t.status) ? '[x]' : '[ ]'} ${firstLine(t.text)}${t.owner ? ' – ' + t.owner : ''}${t.due ? ', due ' + fmtDate(t.due) : ''}`).join('\n');
+  }).join('\n\n');
+}
+async function copyRich(html, text) {
+  try { await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]); return true; }
+  catch {   // older browsers: select a hidden copy and use the classic copy command
+    const d = document.createElement('div'); d.innerHTML = html; d.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(d);
+    const r = document.createRange(); r.selectNodeContents(d); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    let ok = false; try { ok = document.execCommand('copy'); } catch { }
+    sel.removeAllRanges(); d.remove(); return ok;
+  }
+}
+function printSummary(html, title) {
+  const a = document.createElement('div'); a.id = 'printArea'; a.innerHTML = `<h1 style="font:700 20px Segoe UI,Arial,sans-serif;margin:0 0 12px">${esc(title)}</h1>` + html;
+  document.body.appendChild(a); document.body.classList.add('printing');
+  const done = () => { document.body.classList.remove('printing'); a.remove(); removeEventListener('afterprint', done); };
+  addEventListener('afterprint', done); print(); setTimeout(() => { if (document.body.classList.contains('printing')) done(); }, 60000);
+}
+function emailForm(ids) {
+  const f = formReset(), one = ids.length === 1, P = S.projects[ids[0]];
+  const nDone = one ? progress(ids[0]) : null;
+  f.innerHTML = `<h3>${one ? 'Email this project' : `Email ${ids.length} projects`}</h3>
+    <p class="muted" style="margin:-6px 0 0">${one ? esc(P.name) : ids.map(id => esc(S.projects[id].name)).join(' · ')}</p>
+    <fieldset class="plain"><legend class="flabel">Tasks to include</legend>
+      <label class="opt"><input type="radio" name="w" value="all" checked> All tasks (done ones ticked)</label>
+      <label class="opt"><input type="radio" name="w" value="open"> Open tasks only${one && nDone.total ? `, plus “${nDone.done} of ${nDone.total} done”` : ''}</label></fieldset>
+    <label>To (optional, remembered)<input name="to" type="email" multiple value="${esc(S.lists.email || '')}" placeholder="e.g. manager@yourcompany.ca"></label>
+    <label>Subject<input name="subject" value="${esc(one ? 'Update: ' + P.name : `Update: ${ids.length} projects`)}"></label>
+    <div class="howto"><b>How it works:</b> “Copy &amp; open email” copies the formatted summary and opens a new email. Click in the message and press <b>Ctrl+V</b> (on a Mac, <b>⌘V</b>) to paste it.</div>
+    <div class="row" style="justify-content:space-between"><button type="button" class="btn ghost" data-print>Print / Save as PDF</button>
+      <span class="row" style="margin:0"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Copy &amp; open email</button></span></div>`;
+  const openOnly = () => f.elements.w.value === 'open';
+  f.onclick = e => { if (e.target.closest('[data-print]')) { const t = f.elements.subject.value; $('dlg').close(); printSummary(emailHtml(ids, openOnly()), t); } };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const to = f.elements.to.value.trim(), subject = f.elements.subject.value.trim();
+    if (to !== (S.lists.email || '')) { S.lists.email = to; persist(); }
+    const ok = await copyRich(emailHtml(ids, openOnly()), emailText(ids, openOnly()));
+    $('dlg').close();
+    const a = document.createElement('a'); a.href = `mailto:${encodeURIComponent(to).replace(/%40/g, '@').replace(/%2C/g, ',')}?subject=${encodeURIComponent(subject)}`; a.click();
+    toast(ok ? 'Summary copied – press Ctrl+V in the new email' : 'Could not copy – use Print / Save as PDF instead');
+  };
+  openDlg();
+}
+/* Pick which projects to email together (from Focus or a department page) */
+function emailPick(dept) {
+  const f = formReset();
+  const cands = dept ? activeProjects().filter(([, p]) => p.dept === dept).sort(byPriorityDue) : (() => { const r = rankFocus(), top = r.picked.map(x => x.id); return [...r.picked.map(x => [x.id, x.p]), ...activeProjects().filter(([id]) => !top.includes(id)).sort(byPriorityDue)]; })();
+  const pre = dept ? cands.map(([id]) => id) : rankFocus().picked.map(x => x.id);
+  f.innerHTML = `<h3>Email projects</h3><p class="muted" style="margin:-6px 0 0">${dept ? `Active projects in ${esc(dept)}` : 'Your Focus list is ticked; add or remove any'}.</p>
+    <div class="picklist">${cands.map(([id, p]) => `<label class="opt"><input type="checkbox" name="ids" value="${id}" ${pre.includes(id) ? 'checked' : ''}> <span>${esc(p.name)}<small>${esc(p.dept)}${p.due ? ' · due ' + esc(fmtDate(p.due)) : ''}</small></span></label>`).join('') || '<p class="muted">No active projects.</p>'}</div>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Next ›</button></div>`;
+  f.onsubmit = e => { e.preventDefault(); const ids = [...f.querySelectorAll('input[name=ids]:checked')].map(x => x.value); if (!ids.length) { toast('Tick at least one project'); return; } emailForm(ids); };
+  openDlg();
+}
 
 start();
 }
