@@ -305,7 +305,10 @@ mark{background:color-mix(in srgb,#f2c94c 55%,transparent);color:inherit;border-
 .picklist{display:grid;gap:8px;max-height:50vh;overflow:auto;padding:2px}
 .picklist small{display:block;color:var(--muted);font-size:12px;font-weight:400}
 #printArea{display:none}
-@media print{body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block}body.printing{background:#fff}}
+@media print{body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block}body.printing{background:#fff}
+  #printArea,#printArea *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printArea .pcard{break-inside:avoid;page-break-inside:avoid}#printArea thead{display:table-header-group}#printArea tr{break-inside:avoid;page-break-inside:avoid}}
+@page{margin:14mm}
 input[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
@@ -1683,14 +1686,14 @@ document.addEventListener('change', async e => {
 const MAIL = { font: 'font-family:Segoe UI,Arial,sans-serif;', ink: '#18233a', muted: '#5b6678', line: '#dde2ea',
   status: { 'Not Started': ['#eef1f5', '#4b5565'], 'In Progress': ['#e3edfc', '#1d5bbf'], 'On Hold': ['#fdf0dc', '#9a5b00'], 'Done': ['#e3f4ea', '#1f6b40'], 'Cancelled': ['#f1f1f1', '#777777'] } };
 const firstLine = (t, n = 160) => { const s = String(t || '').split('\n')[0].trim(); return s.length > n ? s.slice(0, s.lastIndexOf(' ', n) > 60 ? s.lastIndexOf(' ', n) : n) + '…' : s; };
-function emailHtml(ids, openOnly) {
+function emailHtml(ids, openOnly, msg) {
   const F = MAIL.font;
   const chip = st => { const [bg, fg] = MAIL.status[st] || MAIL.status['Not Started']; return `<span style="${F}background:${bg};color:${fg};font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;white-space:nowrap">${esc(st || 'Not Started')}</span>`; };
   const due = (d, st) => { if (!d) return '—'; const n = daysLeft(d), late = n < 0 && !isClosed(st); return `<span style="color:${late ? '#b42318' : MAIL.ink};${late ? 'font-weight:600' : ''}">${esc(fmtDate(d))}${late ? ` (${-n}d late)` : ''}</span>`; };
   const one = id => {
     const p = S.projects[id], all = tasksOf(id).map(([, t]) => t).filter(t => t.status !== 'Cancelled').sort((a, b) => isClosed(a.status) - isClosed(b.status));
     const done = all.filter(t => isClosed(t.status)).length, shown = openOnly ? all.filter(t => !isClosed(t.status)) : all, pct = all.length ? Math.round(done / all.length * 100) : 0;
-    return `<table cellpadding="0" cellspacing="0" style="${F}width:100%;max-width:680px;border:1px solid ${MAIL.line};border-left:4px solid ${deptLook(p.dept).colour};margin:0 0 18px">
+    return `<div class="pcard" style="break-inside:avoid;page-break-inside:avoid;margin:0 0 18px"><table cellpadding="0" cellspacing="0" style="${F}width:100%;max-width:680px;border:1px solid ${MAIL.line};border-left:4px solid ${deptLook(p.dept).colour}">
       <tr><td style="padding:14px 16px 6px"><div style="font-size:18px;font-weight:700;color:${MAIL.ink}">${esc(p.name)}</div>
         <div style="font-size:13px;color:${MAIL.muted};margin-top:2px">${esc([p.dept, p.ws, p.sub].filter(Boolean).join(' › '))}</div></td></tr>
       <tr><td style="padding:6px 16px"><table cellpadding="0" cellspacing="0" style="${F}font-size:14px;color:${MAIL.ink}"><tr>
@@ -1700,17 +1703,18 @@ function emailHtml(ids, openOnly) {
         <td style="padding:0;vertical-align:top"><span style="color:${MAIL.muted}">Progress</span><br>${all.length ? `<b>${done} of ${all.length}</b> tasks done (${pct}%)` : 'No tasks yet'}</td></tr></table></td></tr>
       ${p.update ? `<tr><td style="padding:8px 16px"><div style="background:#f3f5f8;padding:8px 10px;font-size:14px;color:${MAIL.ink}"><b>Latest update${(p.log || [])[0]?.date ? ' (' + esc(fmtDate(p.log[0].date)) + ')' : ''}:</b> ${esc(p.update)}</div></td></tr>` : ''}
       ${shown.length ? `<tr><td style="padding:6px 16px 14px"><table cellpadding="0" cellspacing="0" style="${F}width:100%;border-collapse:collapse;font-size:13px">
-        <tr style="background:${MAIL.ink};color:#ffffff"><td style="padding:6px 8px;width:22px"></td><td style="padding:6px 8px;font-weight:600">${openOnly ? 'Open tasks' : 'Tasks'}</td><td style="padding:6px 8px;font-weight:600">Owner</td><td style="padding:6px 8px;font-weight:600">Due</td><td style="padding:6px 8px;font-weight:600">Status</td></tr>
-        ${shown.map((t, i) => `<tr style="background:${i % 2 ? '#f7f8fa' : '#ffffff'};border-bottom:1px solid #e6e9ef"><td style="padding:6px 8px;color:${isClosed(t.status) ? '#1f6b40' : '#9aa3b2'};font-size:15px">${isClosed(t.status) ? '✔' : '○'}</td>
+        <thead><tr style="background:${MAIL.ink};color:#ffffff"><td style="padding:6px 8px;width:22px"></td><td style="padding:6px 8px;font-weight:600">${openOnly ? 'Open tasks' : 'Tasks'}</td><td style="padding:6px 8px;font-weight:600">Owner</td><td style="padding:6px 8px;font-weight:600">Due</td><td style="padding:6px 8px;font-weight:600">Status</td></tr></thead><tbody>
+        ${shown.map((t, i) => `<tr style="background:${i % 2 ? '#f7f8fa' : '#ffffff'};border-bottom:1px solid #e6e9ef;break-inside:avoid;page-break-inside:avoid"><td style="padding:6px 8px;color:${isClosed(t.status) ? '#1f6b40' : '#9aa3b2'};font-size:15px">${isClosed(t.status) ? '✔' : '○'}</td>
           <td style="padding:6px 8px;color:${isClosed(t.status) ? '#6b7485' : MAIL.ink}">${esc(firstLine(t.text))}${t.waitOn && !isClosed(t.status) ? `<br><span style="color:#9a5b00;font-size:12px">Waiting on ${esc(t.waitOn)}</span>` : ''}</td>
           <td style="padding:6px 8px;white-space:nowrap">${esc(t.owner || '—')}</td><td style="padding:6px 8px;white-space:nowrap">${due(t.due, t.status)}</td><td style="padding:6px 8px">${chip(t.status)}</td></tr>`).join('')}
-      </table>${openOnly && done ? `<div style="font-size:12px;color:${MAIL.muted};margin-top:6px">${done} completed task${done > 1 ? 's' : ''} not shown.</div>` : ''}</td></tr>` : ''}
-    </table>`;
+      </tbody></table>${openOnly && done ? `<div style="font-size:12px;color:${MAIL.muted};margin-top:6px">${done} completed task${done > 1 ? 's' : ''} not shown.</div>` : ''}</td></tr>` : ''}
+    </table></div>`;
   };
-  return `<div style="${F}color:${MAIL.ink}"><p style="font-size:14px;margin:0 0 14px">Hi,<br><br>Here's the latest on ${ids.length > 1 ? `these ${ids.length} projects` : 'this project'}:</p>${ids.map(one).join('')}<p style="font-size:12px;color:#8a93a3;margin:4px 0 0">Summary from ${esc(appName())} · ${esc(fmtDate(today()))}</p></div>`;
+  const intro = (msg || '').trim() ? `<p style="font-size:14px;margin:0 0 14px">${esc(msg.trim()).replace(/\n/g, '<br>')}</p>` : '';
+  return `<div style="${F}color:${MAIL.ink}">${intro}${ids.map(one).join('')}<p style="font-size:12px;color:#8a93a3;margin:4px 0 0">Summary from ${esc(appName())} · ${esc(fmtDate(today()))}</p></div>`;
 }
-function emailText(ids, openOnly) {   // plain-text copy, for email programs that don't accept formatting
-  return 'Hi,\n\nHere\'s the latest:\n\n' + ids.map(id => {
+function emailText(ids, openOnly, msg) {   // plain-text copy, for email programs that don't accept formatting
+  return ((msg || '').trim() ? msg.trim() + '\n\n' : '') + ids.map(id => {
     const p = S.projects[id], ts = tasksOf(id).map(([, t]) => t).filter(t => t.status !== 'Cancelled' && (!openOnly || !isClosed(t.status)));
     return `${p.name} (${p.status || 'Not Started'}${p.owner ? ', ' + p.owner : ''}${p.due ? ', due ' + fmtDate(p.due) : ''})\n${p.update ? 'Latest update: ' + p.update + '\n' : ''}` + ts.map(t => `  ${isClosed(t.status) ? '[x]' : '[ ]'} ${firstLine(t.text)}${t.owner ? ' – ' + t.owner : ''}${t.due ? ', due ' + fmtDate(t.due) : ''}`).join('\n');
   }).join('\n\n');
@@ -1725,7 +1729,8 @@ async function copyRich(html, text) {
   }
 }
 function printSummary(html, title) {
-  const a = document.createElement('div'); a.id = 'printArea'; a.innerHTML = `<h1 style="font:700 20px Segoe UI,Arial,sans-serif;margin:0 0 12px">${esc(title)}</h1>` + html;
+  const a = document.createElement('div'); a.id = 'printArea';
+  a.innerHTML = `<h1 style="font:700 20px Segoe UI,Arial,sans-serif;margin:0 0 4px;color:#18233a">${esc(title)}</h1><p style="font:13px Segoe UI,Arial,sans-serif;color:#5b6678;margin:0 0 16px">${esc(appName())} · ${esc(fmtDate(today()))}</p>` + html;
   document.body.appendChild(a); document.body.classList.add('printing');
   const done = () => { document.body.classList.remove('printing'); a.remove(); removeEventListener('afterprint', done); };
   addEventListener('afterprint', done); print(); setTimeout(() => { if (document.body.classList.contains('printing')) done(); }, 60000);
@@ -1734,22 +1739,30 @@ function emailForm(ids) {
   const f = formReset(), one = ids.length === 1, P = S.projects[ids[0]];
   const nDone = one ? progress(ids[0]) : null;
   f.innerHTML = `<h3>${one ? 'Email this project' : `Email ${ids.length} projects`}</h3>
-    <p class="muted" style="margin:-6px 0 0">${one ? esc(P.name) : ids.map(id => esc(S.projects[id].name)).join(' · ')}</p>
+    <p class="muted" style="margin:-6px 0 0">${one ? esc(P.name) : ids.slice(0, 3).map(id => esc(S.projects[id].name)).join(' · ') + (ids.length > 3 ? ` and ${ids.length - 3} more` : '')}</p>
     <fieldset class="plain"><legend class="flabel">Tasks to include</legend>
       <label class="opt"><input type="radio" name="w" value="all" checked> All tasks (done ones ticked)</label>
       <label class="opt"><input type="radio" name="w" value="open"> Open tasks only${one && nDone.total ? `, plus “${nDone.done} of ${nDone.total} done”` : ''}</label></fieldset>
     <label>To (optional, remembered)<input name="to" type="email" multiple value="${esc(S.lists.email || '')}" placeholder="e.g. manager@yourcompany.ca"></label>
     <label>Subject<input name="subject" value="${esc(one ? 'Update: ' + P.name : `Update: ${ids.length} projects`)}"></label>
+    <label>Message above the summary <button type="button" class="link" data-nomsg style="min-height:0;padding:0;margin-left:6px;font-size:13px">Clear for a straight report</button>
+      <textarea name="msg" rows="3">Hi,
+
+Here's the latest on ${one ? 'this project' : `these ${ids.length} projects`}:</textarea></label>
     <div class="howto"><b>How it works:</b> “Copy &amp; open email” copies the formatted summary and opens a new email. Click in the message and press <b>Ctrl+V</b> (on a Mac, <b>⌘V</b>) to paste it.</div>
     <div class="row" style="justify-content:space-between"><button type="button" class="btn ghost" data-print>Print / Save as PDF</button>
       <span class="row" style="margin:0"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Copy &amp; open email</button></span></div>`;
   const openOnly = () => f.elements.w.value === 'open';
-  f.onclick = e => { if (e.target.closest('[data-print]')) { const t = f.elements.subject.value; $('dlg').close(); printSummary(emailHtml(ids, openOnly()), t); } };
+  const msg = () => f.elements.msg.value;
+  f.onclick = e => {
+    if (e.target.closest('[data-nomsg]')) { f.elements.msg.value = ''; f.elements.msg.focus(); return; }
+    if (e.target.closest('[data-print]')) { const t = f.elements.subject.value, html = emailHtml(ids, openOnly(), msg()); $('dlg').close(); printSummary(html, t); }
+  };
   f.onsubmit = async e => {
     e.preventDefault();
     const to = f.elements.to.value.trim(), subject = f.elements.subject.value.trim();
     if (to !== (S.lists.email || '')) { S.lists.email = to; persist(); }
-    const ok = await copyRich(emailHtml(ids, openOnly()), emailText(ids, openOnly()));
+    const ok = await copyRich(emailHtml(ids, openOnly(), msg()), emailText(ids, openOnly(), msg()));
     $('dlg').close();
     const a = document.createElement('a'); a.href = `mailto:${encodeURIComponent(to).replace(/%40/g, '@').replace(/%2C/g, ',')}?subject=${encodeURIComponent(subject)}`; a.click();
     toast(ok ? 'Summary copied – press Ctrl+V in the new email' : 'Could not copy – use Print / Save as PDF instead');
