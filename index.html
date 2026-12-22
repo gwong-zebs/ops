@@ -2169,10 +2169,12 @@ function aiWait(blocked, url) {
 addEventListener('focus', () => { if (aiWaiting && $('dlg').open) setTimeout(() => aiPaste(false), 150); });
 $('dlg').addEventListener('close', () => { aiWaiting = false; });
 
-/* Shortcut: with an answer copied, press Ctrl+V anywhere in the tracker (not in a text box) to open the review list */
+/* Shortcut: with an answer copied, press Ctrl+V anywhere in the tracker to open the review list */
 document.addEventListener('paste', e => {
-  if (!S.ready || document.querySelector('dialog[open]') || e.target.closest?.('input, textarea, select')) return;
-  const items = aiParse(e.clipboardData?.getData('text/plain') || '');
+  if (!S.ready || document.querySelector('dialog[open]')) return;
+  const text = e.clipboardData?.getData('text/plain') || '', inBox = e.target.closest?.('input, textarea, select');
+  if (inBox && !(/"type"\s*:/.test(text) && /"project"\s*:/.test(text))) return;   // ordinary pasting in a box is left alone
+  const items = aiParse(text); if (inBox && !items) return;
   if (items) { e.preventDefault(); aiAskedOn = ''; aiReview(items); }
   else toast('That is not an answer from Copilot. Copy the answer again, then press Ctrl+V');
 });
