@@ -334,6 +334,9 @@ dialog.wide{width:min(760px,94vw)}
 @media(max-width:600px){.ainew{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ainote{display:block;margin:2px 0}
 .aijoin{margin:0 0 8px;font-size:14px;color:var(--muted)}.aijoin .link{min-height:0;padding:0 0 0 4px;font-size:14px}
+.way{display:grid;gap:10px;background:var(--soft);border-radius:12px;padding:12px}.wayb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wayb button{min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}.wayb button{display:flex;align-items:center;justify-content:center;gap:8px}.wayb svg{width:20px;height:20px;flex:none}.wayb button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--card));color:var(--accent)}
+.wayb button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}.way label input{background:var(--card)}
 .aidue{margin-top:10px}
 .aii{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;border-top:1px solid var(--line);padding:10px 0 4px;margin-top:10px}
 .aii>input{width:22px;height:22px;margin:0;accent-color:var(--accent)}.aii.off textarea,.aii.off .aif{opacity:.5}
@@ -414,7 +417,7 @@ const ICONS = ['💰', '🩺', '👥', '💻', '🏢', '✅', '⚙️', '📣', 
 const REPEATS = { 'Weekly': 0, 'Monthly': 1, 'Quarterly': 3, 'Yearly': 12 };
 const SNOOZE_OPTIONS = [['1 week', 7], ['2 weeks', 14], ['1 month', 30], ['3 months', 91]];
 
-const APP_VERSION = '22 Dec 2026, version 7';          // shown at the bottom of the ? guide
+const APP_VERSION = '22 Dec 2026, version 9';          // shown at the bottom of the ? guide
 const BACKUP_REMIND_DAYS = 7;                      // header turns red when your last backup is older than this
 const LINKED_FILE = 'tracker-data.json';           // file the computer keeps up to date in your linked OneDrive folder
 
@@ -1630,7 +1633,8 @@ function deptForm(d) {
   };
   openDlg();
 }
-$('dlg').addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target === $('dlg')) $('dlg').close(); });
+let dlgDown = null; $('dlg').addEventListener('pointerdown', e => { dlgDown = e.target; });   // so selecting text and letting go outside doesn't close it
+$('dlg').addEventListener('click', e => { if (e.target.closest('[data-close]') || (e.target === $('dlg') && dlgDown === $('dlg'))) $('dlg').close(); });
 
 /* A yes/no box (the browser's own confirm() is blocked on this page) */
 function ask(msg, ok) {
@@ -1797,7 +1801,7 @@ const HELP_TIPS = [
   'On Focus, each date shows how far away it is. “+1 week” and “+1 month” move that due date without opening the project; if it is already late, they count from today. Snooze only hides a project and leaves its date alone.',
   'Waiting on someone? Put their name and a follow-up date on the task; it shows on Focus on that date.',
   'Email this project (on a project page, or Email… on Focus) copies a tidy summary and opens a new email: just paste with Ctrl+V.',
-  'From email (on a computer): asks Copilot to read your emails, then shows projects, tasks and updates for you to check before they’re added. Already copied an answer from Tracker Helper? Just press Ctrl+V anywhere in the tracker.',
+  'From email (on a computer): asks Copilot to read your emails, then shows projects, tasks and updates for you to check before they’re added. From Outlook: the Add button does the same for one email and archives it; Archive just files it. In the list, choose Do today, Defer or Delegate. Already copied an answer? Just press Ctrl+V anywhere in the tracker.',
   'Download a backup to OneDrive regularly; it’s also how you move data to your other device.',
 ];
 function showHelp() {
@@ -2086,7 +2090,10 @@ function emailPick(dept) {
    ===================================================================== */
 const COPILOT_URL = 'https://m365.cloud.microsoft/chat';   // used until you save your own agent's link
 const AI_MARK = 'TRACKER REQUEST';                         // first line of the request, so it is never mistaken for an answer
+const AI_4D_DAYS = 7;                                      // Defer: due in this many days. Delegate: follow up in this many days.
 const AI_MAX_REQUEST = 10000;                              // keeps the request short enough for Copilot's message box
+let aiWay = '';   // the 4D choice sent by the Outlook macro: do, defer, delegate or none
+let aiReviewing = false;   // true while a review list with items is open
 let aiWaiting = false, aiWhen = '', aiAskedOn = '', aiG = [], aiCut = false;
 
 function aiRequest(which) {
@@ -2170,7 +2177,7 @@ function aiWait(blocked, url) {
   openDlg();
 }
 addEventListener('focus', () => { if (aiWaiting && $('dlg').open) setTimeout(() => aiPaste(false), 150); });
-$('dlg').addEventListener('close', () => { aiWaiting = false; });
+$('dlg').addEventListener('close', () => { aiWaiting = false; if (aiReviewing) { aiReviewing = false; toast('Not added. Press Ctrl+V to bring the list back'); } });
 
 /* When you switch to the tracker with a new answer copied (e.g. from the Outlook macro), open the review list by itself.
    Only if you have already allowed clipboard access. What it reads stays in this browser, and each answer is offered once. */
@@ -2191,8 +2198,13 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 /* Shortcut: with an answer copied, press Ctrl+V anywhere in the tracker to open the review list */
 document.addEventListener('paste', e => {
-  if (!S.ready || document.querySelector('dialog[open]')) return;
-  const text = e.clipboardData?.getData('text/plain') || '', inBox = e.target.closest?.('input, textarea, select');
+  if (!S.ready) return;
+  const text = e.clipboardData?.getData('text/plain') || '';
+  if (document.querySelector('dialog[open]')) {   // a pop-up is open: never drop a whole answer into one of its small boxes
+    if (/"type"\s*:/.test(text) && /"project"\s*:/.test(text) && e.target.name !== 'a') { e.preventDefault(); if (aiWaiting) aiPaste(true); }
+    return;
+  }
+  const inBox = e.target.closest?.('input, textarea, select');
   if (inBox && !(/"type"\s*:/.test(text) && /"project"\s*:/.test(text))) return;   // ordinary pasting in a box is left alone
   const items = aiParse(text); if (inBox && !items) return;
   if (items) { e.preventDefault(); aiAskedOn = ''; aiMarkText(text); aiReview(items); }
@@ -2205,7 +2217,8 @@ function aiFromLink() {
   history.replaceState(null, '', '#focus'); render();
   if (!S.ready) return;
   aiAskedOn = '';
-  if (document.hasFocus()) aiPaste(true); else addEventListener('focus', () => aiPaste(true), { once: true });
+  const open = () => { if (!document.querySelector('dialog[open]')) aiPaste(true); };
+  if (document.hasFocus()) open(); else addEventListener('focus', open, { once: true });
 }
 addEventListener('hashchange', aiFromLink);
 
@@ -2228,7 +2241,7 @@ function aiManual(msg) {
 }
 /* Turn Copilot's answer into a clean list. Returns null if it isn't one. */
 function aiParse(text) {
-  aiCut = false;
+  aiCut = false; aiWay = ((text || '').match(/^\s*4D:(do|defer|delegate)\b/i) || [])[1]?.toLowerCase() || '';
   if (!text || text.trim().startsWith(AI_MARK)) return null;
   const t = text.replace(/\u00a0/g, ' ').slice(0, 200000), a = t.indexOf('['), b = t.lastIndexOf(']');
   let list = null;
@@ -2336,8 +2349,24 @@ function aiReview(items) {
     if (x.text) g.items.push({ ...x, first: x.text, on: true });
     if (x.waitOn && x.type !== 'task') g.items.push({ type: 'task', text: `Hear back from ${x.waitOn}`, waitOn: x.waitOn, auto: true, due: '', email: x.email, topic: x.topic, on: !items.some(y => y !== x && y.type === 'task' && y.waitOn === x.waitOn && norm(y.project) === norm(x.project)) });
   });
+  /* 4D: the choice fills in every task. Picking another one starts again from what the email said. */
+  const W = { way: aiWay, due: addDays(today(), AI_4D_DAYS), who: '', follow: addDays(today(), AI_4D_DAYS) }; aiWay = '';
+  const useWay = () => aiG.filter(g => !g.gone).forEach(g => {
+    if (W.way && g.items.length && !g.items.some(x => x.type === 'task')) {   // a decision needs something to act on
+      const u = g.items[0]; g.items.push({ type: 'task', text: u.text, first: u.text, topic: u.topic, email: u.email, due: '', waitOn: '', on: u.on, made: true });
+    }
+    if (!W.way) g.items = g.items.filter(x => !x.made);
+    g.items.filter(x => x.type === 'task').forEach(x => {
+      x.o = x.o || { due: x.due, waitOn: x.waitOn }; Object.assign(x, x.o, { urgent: W.way === 'do', followUp: '' });
+      if (W.way === 'defer' && !x.o.due) x.due = W.due;
+      if (W.way === 'delegate') { if (W.who) x.waitOn = W.who; x.followUp = W.follow; }
+    });
+  });
+  const wayBar = () => (`<div class="way"><div class="wayb" role="group" aria-label="What do you want to do with this?">${[['do', 'M9 1.5 3.5 9H8l-1 5.5L12.5 7H8z', 'Do today'], ['defer', 'M2.5 4h11v9.5h-11zM2.5 7h11M5.5 2v3M10.5 2v3', 'Defer'], ['delegate', 'M8 7.5a2.6 2.6 0 100-5.2 2.6 2.6 0 000 5.2zM2.8 14c.4-3 2.4-4.6 5.2-4.6s4.8 1.6 5.2 4.6', 'Delegate']].map(([v, i, l]) => `<button type="button" data-way="${v}" class="${W.way === v ? 'on' : ''}" aria-pressed="${W.way === v}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="${i}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>${l}</button>`).join('')}</div>
+      ${W.way === 'do' ? '<p class="hint" style="margin:0">Ticked tasks go to the top of Focus today.</p>' : W.way === 'defer' ? `<label>Due <input type="date" data-w4="due" value="${esc(W.due)}"><span class="hint">Used unless the email gives its own date.</span></label>`
+        : W.way === 'delegate' ? `<div class="grid2"><label>Delegated to<input data-w4="who" list="wayOwners" value="${esc(W.who)}" maxlength="80" placeholder="Who will do it?"></label><label>Follow up on<input type="date" data-w4="follow" value="${esc(W.follow)}"></label></div><datalist id="wayOwners">${S.lists.owners.map(o => `<option value="${esc(o)}">`).join('')}</datalist>` : ''}</div>`);
   const mark = g => g.items.forEach(it => { const was = it.seen; it.seen = aiSeen(g, it); if (it.seen) it.on = false; else if (was) it.on = true; });
-  aiG.forEach(g => { g.useDue = false; mark(g); });
+  aiG.forEach(g => { g.useDue = false; mark(g); }); if (W.way) useWay(); aiG.forEach(mark);
   const err = m => { const x = f.querySelector('.aierr'); x.textContent = m; x.hidden = !m; if (m) x.scrollIntoView({ block: 'nearest' }); };
   const count = () => aiG.reduce((n, g) => n + (g.skip ? 0 : g.items.filter(i => i.on).length), 0);
   const btn = () => { const n = count(); f.querySelector('[data-go]').textContent = n ? `Add ${n} item${n === 1 ? '' : 's'}` : 'Nothing new, close'; };
@@ -2371,17 +2400,20 @@ function aiReview(items) {
     const top = $('dlg').scrollTop, asks = aiG.filter(g => !g.to && g.items.some(x => x.on)).length, dup = aiG.reduce((n, g) => n + g.items.filter(x => x.seen).length, 0);
     f.innerHTML = `<h3 tabindex="-1" style="outline:none">Check before adding</h3><p class="muted" style="margin:-6px 0 0">${asks ? `<b class="waiting">${asks} project${asks === 1 ? ' needs' : 's need'} your choice.</b> ` : ''}${dup ? `${dup} item${dup === 1 ? ' looks' : 's look'} already captured, so ${dup === 1 ? 'it is' : 'they are'} unticked. ` : ''}Edit the wording or untick anything you don't want.</p>
       ${aiCut ? '<p class="setupwarn">Part of the answer could not be read. Check that nothing is missing at the end.</p>' : ''}
+      ${wayBar()}
       ${aiG.filter(g => !g.gone).length > 1 ? '<div><button type="button" class="btn ghost sm" data-one>Put everything under one project</button></div>' : ''}
       ${aiG.map(group).join('')}
       <div class="aifoot"><p class="aierr" role="alert" hidden></p><div class="row" style="justify-content:flex-end;margin:0"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn" data-go></button></div></div>`;
     btn(); $('dlg').scrollTop = top;
   };
+  const wayFields = () => aiG.forEach((g, i) => g.items.forEach((x, j) => { const box = f.querySelector(`[data-g="${i}"] [data-i="${j}"]`); if (box && x.type === 'task') { box.querySelector('[data-k=due]').value = x.due; box.querySelector('[data-k=waitOn]').value = x.waitOn; } }));   // refresh without losing your place
   const setTo = (g, v) => {   // v: a project id, "new", or "same:2" (the new project in group 2)
     const i = aiG.indexOf(g); g.to = v; g.picked = true;
     if (v !== 'new') aiG.forEach(o => { if (o.to === 'same:' + i) o.to = v; });   // keep groups that pointed here together
     mark(g); draw();
   };
   f.oninput = e => {
+    if (e.target.dataset.w4) { W[e.target.dataset.w4] = e.target.value; err(''); return; }
     const k = e.target.dataset.k, gs = e.target.closest('[data-g]'); if (!k || !gs) return;
     const g = aiG[+gs.dataset.g], is = e.target.closest('[data-i]'), o = is ? g.items[+is.dataset.i] : g;
     if (k === 'to') return;
@@ -2390,6 +2422,7 @@ function aiReview(items) {
     err('');
   };
   f.onchange = e => {
+    if (e.target.dataset.w4) { useWay(); setTimeout(() => { if (f.contains(document.activeElement) && document.activeElement.dataset.w4) wayFields(); else draw(); }, 0); return; }
     const k = e.target.dataset.k, gs = e.target.closest('[data-g]'); if (!k || !gs) return; const g = aiG[+gs.dataset.g];
     if (k === 'to') setTo(g, e.target.value);
     if (k === 'dept' && !e.target.closest('[data-i]')) { g.ws = ''; draw(); }
@@ -2397,10 +2430,13 @@ function aiReview(items) {
   };
   f.onclick = e => {
     const b = e.target.closest('[data-to]'), at = e.target.closest('[data-g]'); if (b) setTo(aiG[+at.dataset.g], b.dataset.to);
+    const w4 = e.target.closest('[data-way]');
+    if (w4) { W.way = W.way === w4.dataset.way ? '' : w4.dataset.way; useWay(); aiG.forEach(mark); draw(); if (W.way === 'delegate') f.querySelector('[data-w4=who]').focus(); return; }
     if (e.target.closest('[data-split]')) {   // back to one project per topic; new groups go at the end
       const g = aiG[+at.dataset.g], names = [...new Set(g.items.map(x => x.topic || g.name))], all = g.items;
       names.forEach((n, k) => { const o = k ? { ...g, maybe: [] } : g, m = aiMatch(n), its = all.filter(x => (x.topic || names[0]) === n), first = its.find(x => x.type !== 'task') || its[0];
         Object.assign(o, { name: n, newName: n, joined: 0, picked: false, useDue: false, to: m.pid || (m.maybe.length ? '' : 'new'), maybe: m.maybe, items: its, due: first && first.type !== 'task' ? first.due : '' }); if (k) aiG.push(o); mark(o); });
+      if (W.way) { useWay(); aiG.forEach(mark); }
       draw();
     }
     if (e.target.closest('[data-one]')) {   // everything into one: an existing project if there is one, otherwise the first
@@ -2411,19 +2447,22 @@ function aiReview(items) {
         if (n && main.newName === main.name) main.name = main.newName = n;
         main.to = 'new'; main.maybe = [];
       }
-      main.joined = 0; mark(main); draw();
+      main.joined = 0; if (W.way) useWay(); mark(main); draw();
     }
   };
   f.onsubmit = e => {
     e.preventDefault();
+    if (W.way === 'delegate' && aiG.some(g => g.items.some(x => x.on && x.type === 'task' && !x.waitOn.trim()))) { const w = f.querySelector('[data-w4=who]'); err('Who are you delegating this to?'); w.scrollIntoView({ block: 'center' }); w.focus(); return; }
     for (const [i, g] of aiG.entries()) {
       const used = g.items.some(x => x.on) || aiG.some(o => o.to === 'same:' + i && o.items.some(x => x.on)); if (!used) continue;
+      const gone = g.to && g.to !== 'new' && !/^same:/.test(g.to) && !S.projects[g.to]; if (gone) { g.to = ''; draw(); }
       const bad = !g.to ? `Choose a project for “${g.name}”, or untick its items.` : g.to === 'new' && !g.newName.trim() ? 'Give the new project a name.' : g.to === 'new' && !g.dept ? `Pick a department for “${g.newName}”.` : g.items.some(x => x.on && !x.text.trim()) ? 'One ticked item has no wording.' : '';
       if (bad) { f.querySelector(`[data-g="${i}"]`).scrollIntoView({ block: 'center' }); const x = f.querySelector('.aierr'); x.textContent = bad; x.hidden = false; return; }
     }
+    aiReviewing = false;
     if (count()) aiApply(); else { aiRemember(); if (aiAskedOn) { S.lists.aiLast = aiAskedOn; aiAskedOn = ''; } persist(); $('dlg').close(); toast('Nothing new to add'); }
   };
-  draw(); openDlg(); $('dlg').scrollTop = 0; f.querySelector('h3').focus();
+  aiReviewing = true; draw(); openDlg(); $('dlg').scrollTop = 0; (W.way === 'delegate' && f.querySelector('[data-w4=who]') || f.querySelector('h3')).focus();
 }
 /* Remember every item from this run, ticked or not, so a re-run doesn't offer it again (newest 500 kept) */
 function aiRemember(where = g => g.to) {
@@ -2451,7 +2490,7 @@ function aiApply() {
       const text = x.text.trim();
       if (x.seen && x.seen.tid && S.tasks[x.seen.tid]) { S.tasks[x.seen.tid] = { ...S.tasks[x.seen.tid], due: x.due }; n.d = (n.d || 0) + 1; }   // same task, new date
       else if (x.type === 'task') {
-        S.tasks[newId('t')] = { project: pid, text, owner: me || p.owner || '', status: 'Not Started', due: x.due, step: null, notes: x.email ? 'From email: ' + x.email : '', waitOn: x.waitOn.trim(), followUp: x.waitOn.trim() ? addDays(today(), 7) : '', repeat: '', urgent: false, links: [], done: '' };
+        S.tasks[newId('t')] = { project: pid, text, owner: me || p.owner || '', status: 'Not Started', due: x.due, step: null, notes: x.email ? 'From email: ' + x.email : '', waitOn: x.waitOn.trim(), followUp: x.waitOn.trim() ? x.followUp || addDays(today(), 7) : '', repeat: '', urgent: !!x.urgent, links: [], done: '' };
         n.t++;
       } else {   // several updates on one day are kept together, never overwritten
         const t0 = (p.log || [])[0]; p.update = t0 && t0.date === today() && t0.text ? `${t0.text} ${text}` : text; p.log = logUpdate(p, p.update); n.u++;
