@@ -253,12 +253,19 @@ a.linkbtn{display:flex;align-items:center;text-decoration:none}
 .ntxt{border:0;background:none;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
 .ntxt:hover b{text-decoration:underline}
 .next b{font-weight:600}.next small{color:var(--muted);margin-left:auto;white-space:nowrap;padding-left:10px;font-size:12px}
+.next{flex-wrap:wrap}.next .ntxt{flex:1 1 0}.next .dline{flex:1 0 100%;margin:0;padding-left:32px}
+.dline{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;color:var(--muted);margin:0 0 8px}
+.rel{font-weight:700;font-size:13px;padding:2px 9px;border-radius:999px;background:var(--soft);color:var(--ink)}.next .rel{background:var(--card)}
+.rel.late,.next .rel.late{background:color-mix(in srgb,var(--claret) 14%,var(--card));color:var(--claret)}.rel.soon,.next .rel.soon{background:color-mix(in srgb,var(--amber) 16%,var(--card));color:var(--amber)}
+.push{display:inline-flex;align-items:center;gap:6px}.push button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:2px 9px;min-height:28px;font-size:12.5px;cursor:pointer}
+.push button:hover{border-color:var(--accent);color:var(--accent)}.push button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:14px;z-index:40}.toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px}
 .next.none{color:var(--muted);font-size:14px}
 .fa{display:flex;flex-direction:column;gap:6px;align-items:end}
 .fa button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;font-size:13px;white-space:nowrap;cursor:pointer;min-height:34px}
 .fa button.on{background:color-mix(in srgb,#f2b705 22%,var(--card));border-color:#d9a400}
 @media(max-width:600px){.fi{grid-template-columns:auto minmax(0,1fr);gap:10px;padding:12px}.fi .fa{grid-column:2;flex-direction:row;justify-content:flex-start}
-  .next{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 10px}.next small{grid-column:2;margin:0;padding:0;white-space:normal}.next.none{display:block}}
+  .next .dline{padding-left:32px;grid-column:1/-1}.next{display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 10px}.next small{grid-column:2;margin:0;padding:0;white-space:normal}.next.none{display:block}}
 .more{margin-top:14px;text-align:center}
 .parked{margin-top:22px;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px 16px}
 .parked summary{font-weight:700;cursor:pointer}.parked li{margin:6px 0;color:var(--muted)}.parked a{color:var(--ink)}
@@ -448,6 +455,19 @@ function fmtDate(due) {
   if (y !== new Date().getFullYear()) o.year = 'numeric';
   return dt.toLocaleDateString(undefined, o);
 }
+/* How far away a date is, in plain words: "22 days late", "tomorrow", "in 9 days", "in 6 weeks" */
+function relDue(due) {
+  const n = daysLeft(due), late = -n;
+  return n < 0 ? `${late} day${late === 1 ? '' : 's'} late` : n === 0 ? 'today' : n === 1 ? 'tomorrow' : n < 14 ? `in ${n} days` : `in ${Math.round(n / 7)} weeks`;
+}
+/* A due date with its countdown and push buttons (Focus). kind: 'p' = project, 't' = task */
+function dueLine(label, due, kind, id) {
+  if (!due) return '';
+  const n = daysLeft(due), c = n < 0 ? 'late' : n <= DUE_SOON_DAYS ? 'soon' : '';
+  return `<div class="dline"><span>${label} ${esc(fmtDate(due))}</span><b class="rel ${c}">${relDue(due)}</b><span class="push"><span aria-hidden="true">Push</span>${[['week', '+1 week'], ['month', '+1 month']].map(([by, l]) => `<button type="button" data-act="push" data-kind="${kind}" data-id="${id}" data-by="${by}" title="Move this due date to ${esc(fmtDate(pushDate(due, by)))}" aria-label="Push ${kind === 'p' ? 'project' : 'task'} due date by ${l.slice(1)}, to ${esc(fmtDate(pushDate(due, by)))}">${l}</button>`).join('')}</span></div>`;
+}
+/* Late dates are pushed from today, so "+1 week" never leaves something still late */
+const pushDate = (due, by) => { const from = due < today() ? today() : due; return by === 'week' ? addDays(from, 7) : addMonths(from, 1); };
 /* Due date text, coloured red when overdue and orange when due soon */
 function dueHtml(due, status) {
   if (!due) return '';
@@ -469,7 +489,11 @@ function options(list, current, blank) {
   return (blank !== undefined ? `<option value="">${esc(blank)}</option>` : '') +
     all.map(v => `<option ${v === current ? 'selected' : ''} value="${esc(v)}">${esc(v)}</option>`).join('');
 }
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2200); }
+function toast(msg, undo) {   // undo (optional): a function that puts things back; adds an Undo button
+  const t = $('toast'); t.textContent = msg; t.classList.toggle('act', !!undo); t.classList.add('on'); clearTimeout(t._h);
+  if (undo) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Undo'; b.onclick = () => { undo(); toast('Undone'); }; t.append(b); }
+  t._h = setTimeout(() => t.classList.remove('on', 'act'), undo ? 8000 : 2200);
+}
 
 /* List lookups (include names still used by projects even if removed from Lists) */
 function allDepts() {
@@ -1096,10 +1120,11 @@ function renderFocus() {
     return `<article class="fi" style="--dc:${deptLook(x.p.dept).colour}"><span class="num">${i + 1}</span>
       <div><h3><a href="#project-${x.id}">${x.p.icon ? `<span class="picon">${esc(x.p.icon)}</span>` : ''}${esc(x.p.name)}</a></h3>
         <div class="where">${esc([x.p.dept, x.p.ws, x.p.sub].filter(Boolean).join(' › '))}${x.p.owner ? ' · ' + esc(x.p.owner) : ''}</div>
-        ${x.why.length ? `<div class="why">${x.why.map(([c, w]) => `<span class="${c}">${esc(w)}</span>`).join('')}</div>` : ''}
+        ${x.why.some(([c]) => c !== 'late' && c !== 'soon') ? `<div class="why">${x.why.filter(([c]) => c !== 'late' && c !== 'soon').map(([c, w]) => `<span class="${c}">${esc(w)}</span>`).join('')}</div>` : ''}
+        ${dueLine('Project due', x.p.due, 'p', x.id)}
         ${t ? `<div class="next"><input type="checkbox" data-act="toggleTask" data-id="${tid}" aria-label="Mark “${esc(t.text.split('\n')[0])}” done">
             <button class="ntxt" data-act="editTask" data-id="${tid}"><span class="muted">Next:</span> <b>${esc(t.text.split('\n')[0])}</b></button>
-            <small>${[t.owner, t.due && 'due ' + fmtDate(t.due)].filter(Boolean).map(esc).join(' · ')}</small></div>`
+            <small>${esc(t.owner || '')}</small>${dueLine('Task due', t.due, 't', tid)}</div>`
           : `<div class="next none">No open tasks. <button class="link" data-act="newTask" data-id="${x.id}" style="min-height:0;padding:0">+ Add next step</button></div>`}</div>
       <div class="fa"><button class="${x.p.star ? 'on' : ''}" data-act="star" data-id="${x.id}" aria-pressed="${!!x.p.star}">${x.p.star ? '★ Starred' : '☆ Star'}</button><button data-act="snooze" data-id="${x.id}">Snooze…</button></div></article>`; };
   $('view').innerHTML = `
@@ -1248,6 +1273,16 @@ const actions = {
   star: b => { const p = S.projects[b.dataset.id]; S.projects[b.dataset.id] = { ...p, star: !p.star }; change(); toast(p.star ? 'Unstarred' : 'Starred – it will always show on Focus'); },
   snooze: b => snoozed(S.projects[b.dataset.id]) ? actions.unsnooze(b) : snoozeForm(b.dataset.id),
   unsnooze: b => { S.projects[b.dataset.id] = { ...S.projects[b.dataset.id], snooze: '' }; change(); toast('Back on Focus'); },
+  push: b => {
+    if (Date.now() - (actions.push.last || 0) < 700) return; actions.push.last = Date.now();   // the list re-sorts, so a double-click must not hit the next card
+    const { kind, id, by } = b.dataset, set = kind === 'p' ? S.projects : S.tasks, x = set[id]; if (!x || !x.due) return;
+    const pid = kind === 'p' ? id : x.project, was = x.due, wasUp = S.projects[pid]?.updated, due = pushDate(was, by);
+    set[id] = { ...x, due }; if (S.projects[pid]) S.projects[pid] = { ...S.projects[pid], updated: today() };
+    change();
+    toast(`${kind === 'p' ? 'Project' : 'Task'} now due ${fmtDate(due)}`, () => {
+      if (set !== (kind === 'p' ? S.projects : S.tasks) || !set[id]) return;   // data was reloaded meanwhile
+      set[id] = { ...set[id], due: was }; if (S.projects[pid]) S.projects[pid] = { ...S.projects[pid], updated: wasUp }; change(); });
+  },
   focusAll: () => { focusAll = !focusAll; render(); },
   laterFollow: b => { const t = S.tasks[b.dataset.id]; S.tasks[b.dataset.id] = { ...t, followUp: addDays(today(), 7) }; change(); toast(`We'll remind you on ${fmtDate(addDays(today(), 7))}`); },
   doneWaiting: b => { const t = S.tasks[b.dataset.id]; S.tasks[b.dataset.id] = { ...t, waitOn: '', followUp: '' }; change(); toast('No longer waiting'); },
@@ -1757,6 +1792,7 @@ const HELP_TIPS = [
   'Each card’s coloured edge is its department’s colour. “High” or “Low” labels show priority. Change a department’s colour, emoji or picture with “Edit department” on its page.',
   'Urgent? Tick “Do today” on the task and it goes to the top of Focus until it’s done.',
   'Links: paste SharePoint or OneDrive links on a project (under its name) or in a task. Click a link chip to open it.',
+  'On Focus, each date shows how far away it is. “+1 week” and “+1 month” move that due date without opening the project; if it is already late, they count from today. Snooze only hides a project and leaves its date alone.',
   'Waiting on someone? Put their name and a follow-up date on the task; it shows on Focus on that date.',
   'Email this project (on a project page, or Email… on Focus) copies a tidy summary and opens a new email: just paste with Ctrl+V.',
   'From email (on a computer): asks Copilot to read your emails, then shows projects, tasks and updates for you to check before they’re added. Already copied an answer from Tracker Helper? Just press Ctrl+V anywhere in the tracker.',
