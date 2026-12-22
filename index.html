@@ -413,6 +413,7 @@ const ICONS = ['💰', '🩺', '👥', '💻', '🏢', '✅', '⚙️', '📣', 
 const REPEATS = { 'Weekly': 0, 'Monthly': 1, 'Quarterly': 3, 'Yearly': 12 };
 const SNOOZE_OPTIONS = [['1 week', 7], ['2 weeks', 14], ['1 month', 30], ['3 months', 91]];
 
+const APP_VERSION = '22 Dec 2026, version 6';          // shown at the bottom of the ? guide
 const BACKUP_REMIND_DAYS = 7;                      // header turns red when your last backup is older than this
 const LINKED_FILE = 'tracker-data.json';           // file the computer keeps up to date in your linked OneDrive folder
 
@@ -1811,7 +1812,7 @@ function showHelp() {
     <div class="where">${HELP_SCREENS.map(([n, d]) => `<div><b>${esc(n)}</b>${esc(d)}</div>`).join('')}</div>
     <h4>Quick tips</h4>
     <ul>${HELP_TIPS.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-    <div class="row" style="justify-content:flex-end"><button class="btn">Got it</button></div>`;
+    <div class="row" style="justify-content:space-between;align-items:center"><small class="muted">${APP_VERSION}</small><button class="btn">Got it</button></div>`;
   openDlg();
   f.querySelector('h3').focus(); $('dlg').scrollTop = 0;   // open at the top, on the diagram
 }
@@ -2169,13 +2170,30 @@ function aiWait(blocked, url) {
 addEventListener('focus', () => { if (aiWaiting && $('dlg').open) setTimeout(() => aiPaste(false), 150); });
 $('dlg').addEventListener('close', () => { aiWaiting = false; });
 
+/* When you switch to the tracker with a new answer copied (e.g. from the Outlook macro), open the review list by itself.
+   Only if you have already allowed clipboard access. What it reads stays in this browser, and each answer is offered once. */
+let aiLastText = ''; try { aiLastText = localStorage.getItem('zebs-ops-last-answer') || ''; } catch { }
+const aiMarkText = text => { aiLastText = String(text.length) + ':' + text.slice(0, 80) + text.slice(-80); try { localStorage.setItem('zebs-ops-last-answer', aiLastText); } catch { } };
+async function aiOnReturn() {
+  if (!S.ready || aiWaiting || document.querySelector('dialog[open]')) return;
+  try {
+    if ((await navigator.permissions.query({ name: 'clipboard-read' })).state !== 'granted') return;
+    const text = await navigator.clipboard.readText();
+    if (!/"type"\s*:/.test(text) || !/"project"\s*:/.test(text) || String(text.length) + ':' + text.slice(0, 80) + text.slice(-80) === aiLastText) return;
+    const items = aiParse(text); if (!items || !items.length || document.querySelector('dialog[open]')) return;
+    aiAskedOn = ''; aiMarkText(text); aiReview(items);
+  } catch { }   // not allowed or not in front: Ctrl+V still works
+}
+addEventListener('focus', () => setTimeout(aiOnReturn, 200));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(aiOnReturn, 300); });
+
 /* Shortcut: with an answer copied, press Ctrl+V anywhere in the tracker to open the review list */
 document.addEventListener('paste', e => {
   if (!S.ready || document.querySelector('dialog[open]')) return;
   const text = e.clipboardData?.getData('text/plain') || '', inBox = e.target.closest?.('input, textarea, select');
   if (inBox && !(/"type"\s*:/.test(text) && /"project"\s*:/.test(text))) return;   // ordinary pasting in a box is left alone
   const items = aiParse(text); if (inBox && !items) return;
-  if (items) { e.preventDefault(); aiAskedOn = ''; aiReview(items); }
+  if (items) { e.preventDefault(); aiAskedOn = ''; aiMarkText(text); aiReview(items); }
   else toast('That is not an answer from Copilot. Copy the answer again, then press Ctrl+V');
 });
 
@@ -2195,7 +2213,7 @@ async function aiPaste(asked) {
   try { text = await navigator.clipboard.readText(); } catch { if (asked) aiManual('Your browser did not let the tracker read the clipboard. Paste the answer here instead.'); return; }
   if (!asked && !aiWaiting) return;
   const items = aiParse(text);
-  if (items) { aiWaiting = false; aiReview(items); }
+  if (items) { aiWaiting = false; aiMarkText(text); aiReview(items); }
   else if (asked) aiManual(text.startsWith(AI_MARK) ? 'You still have the request copied, not the answer. In Copilot, copy its answer first, or paste it here.' : 'What you copied is not an answer from Copilot. Copy the answer again, or paste it here.');
 }
 function aiManual(msg) {
