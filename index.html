@@ -333,6 +333,7 @@ dialog.wide{width:min(760px,94vw)}
 .ainew{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}.ainew .wide2{grid-column:1/-1}
 @media(max-width:600px){.ainew{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ainote{display:block;margin:2px 0}
+.aijoin{margin:0 0 8px;font-size:14px;color:var(--muted)}.aijoin .link{min-height:0;padding:0 0 0 4px;font-size:14px}
 .aidue{margin-top:10px}
 .aii{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;border-top:1px solid var(--line);padding:10px 0 4px;margin-top:10px}
 .aii>input{width:22px;height:22px;margin:0;accent-color:var(--accent)}.aii.off textarea,.aii.off .aif{opacity:.5}
@@ -413,7 +414,7 @@ const ICONS = ['💰', '🩺', '👥', '💻', '🏢', '✅', '⚙️', '📣', 
 const REPEATS = { 'Weekly': 0, 'Monthly': 1, 'Quarterly': 3, 'Yearly': 12 };
 const SNOOZE_OPTIONS = [['1 week', 7], ['2 weeks', 14], ['1 month', 30], ['3 months', 91]];
 
-const APP_VERSION = '22 Dec 2026, version 6';          // shown at the bottom of the ? guide
+const APP_VERSION = '22 Dec 2026, version 7';          // shown at the bottom of the ? guide
 const BACKUP_REMIND_DAYS = 7;                      // header turns red when your last backup is older than this
 const LINKED_FILE = 'tracker-data.json';           // file the computer keeps up to date in your linked OneDrive folder
 
@@ -2096,8 +2097,9 @@ Reply with ONE code block of valid JSON and nothing else:
 [{"type":"new project, new task or update","project":"","department":"","text":"","due":"YYYY-MM-DD","waitingOn":"","priority":"High, Medium or Low","email":"subject, sender, date"}]
 
 Rules:
-- "project": if the email is about one of MY PROJECTS below, copy that name exactly. Otherwise give a short new name, and use the same name for every email about the same work.
-- If I need to do something, add a separate "new task". Do not hide it in an update.
+- One email or thread is ONE project, even if it covers several topics. Topics, agenda points and questions are never separate projects. Only split an email if its topics clearly belong to different names in MY PROJECTS.
+- "project": if the email is about one of MY PROJECTS below, copy that name exactly. Otherwise name it after the overall purpose (for example the meeting or initiative), short and without dates. Use the same name for every email about the same work.
+- Keep it focused: at most one "update" per email with the main point, and a "new task" only for something I need to do. Put meeting or discussion topics together in ONE task that starts "Discuss:".
 - "waitingOn" is only for someone who owes ME something.
 - "text" is one short sentence. Never guess: leave a field "" if the email does not say. Set priority only if the email says so.
 - Leave out health, claims and other personal details.
@@ -2295,6 +2297,25 @@ function aiSeen(g, it) {
   return sameThing(old.t, it.text) ? { tag: old.s ? 'You left this out before' : 'Added before', note: '' } : { tag: 'Email already processed', note: 'You went through this email before. Tick it if this part is new.' };
 }
 
+/* One email = one project. If Copilot still split an email into several new projects, put them together under the
+   email's subject. Topics that match a project you already have stay with that project. */
+function emailSubject(e) {   // "RE: Touchpoint - Dec 21, 2026, Sam Lee, 2026-12-22" -> "Touchpoint"
+  let s = String(e || '').replace(/,?\s*\d{4}-\d\d-\d\d\s*$/, ''); if (/,/.test(s)) s = s.replace(/,(?!\s*\d{4}\b)[^,]*$/, '');
+  s = s.replace(/^\s*((re|fw|fwd)\s*:\s*)+/i, '');
+  const bare = s.replace(/[\s,–-]*\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{1,2}(st|nd|rd|th)?(,?\s+\d{4})?\s*$/i, '').replace(/[\s,–-]*\d{4}-\d\d-\d\d\s*$/, '').trim();
+  return (bare || s).trim().slice(0, 120);
+}
+function aiCombine(items) {
+  const out = items.map(x => ({ ...x, topic: x.project })), done = new Set();
+  out.forEach(x => {
+    if (done.has(x) || !x.email) return;
+    const same = out.filter(y => y.email && (norm(y.email) === norm(x.email) || sameEmail(y.email, x.email))); same.forEach(y => done.add(y));
+    const loose = same.filter(y => !aiMatch(y.topic).pid), names = new Set(loose.map(y => norm(y.topic)));
+    if (names.size > 1) { const n = emailSubject(x.email) || loose[0].topic; loose.forEach(y => { y.project = n; y.joined = names.size; }); }
+  });
+  return out;
+}
+
 /* Step 3: the review list, grouped by project */
 function aiReview(items) {
   const f = formReset(); $('dlg').classList.add('wide');
@@ -2302,7 +2323,7 @@ function aiReview(items) {
     f.innerHTML = `<h3>Nothing to add</h3><p style="margin:0">Copilot found no new work in those emails.</p><div class="row" style="justify-content:flex-end"><button class="btn">OK</button></div>`;
     f.onsubmit = e => { e.preventDefault(); if (aiAskedOn) { S.lists.aiLast = aiAskedOn; aiAskedOn = ''; persist(); } $('dlg').close(); }; openDlg(); return;
   }
-  aiG = [];
+  aiG = []; items = aiCombine(items);
   items.forEach(x => {
     let g = aiG.find(y => norm(y.name) === norm(x.project));
     if (!g) {
@@ -2311,8 +2332,9 @@ function aiReview(items) {
     }
     if (!g.dept && x.dept) g.dept = allDepts().find(d => norm(d) === norm(x.dept)) || '';
     if (x.type !== 'task') { if (x.priority !== 2) g.priority = x.priority; if (x.due) g.due = x.due; }
+    if (x.joined) g.joined = x.joined;
     if (x.text) g.items.push({ ...x, first: x.text, on: true });
-    if (x.waitOn && x.type !== 'task') g.items.push({ type: 'task', text: `Hear back from ${x.waitOn}`, waitOn: x.waitOn, auto: true, due: '', email: x.email, on: !items.some(y => y !== x && y.type === 'task' && y.waitOn === x.waitOn && norm(y.project) === norm(x.project)) });
+    if (x.waitOn && x.type !== 'task') g.items.push({ type: 'task', text: `Hear back from ${x.waitOn}`, waitOn: x.waitOn, auto: true, due: '', email: x.email, topic: x.topic, on: !items.some(y => y !== x && y.type === 'task' && y.waitOn === x.waitOn && norm(y.project) === norm(x.project)) });
   });
   const mark = g => g.items.forEach(it => { const was = it.seen; it.seen = aiSeen(g, it); if (it.seen) it.on = false; else if (was) it.on = true; });
   aiG.forEach(g => { g.useDue = false; mark(g); });
@@ -2320,12 +2342,14 @@ function aiReview(items) {
   const count = () => aiG.reduce((n, g) => n + (g.skip ? 0 : g.items.filter(i => i.on).length), 0);
   const btn = () => { const n = count(); f.querySelector('[data-go]').textContent = n ? `Add ${n} item${n === 1 ? '' : 's'}` : 'Nothing new, close'; };
   const group = (g, i) => {
+    if (g.gone) return '';
     const p = S.projects[g.to], ask = !g.to && g.items.some(x => x.on), isNew = g.to === 'new';
-    const others = aiG.map((o, j) => [o, j]).filter(([o, j]) => j !== i && o.to === 'new');
+    const others = aiG.map((o, j) => [o, j]).filter(([o, j]) => j !== i && o.to === 'new' && !o.gone);
     const colour = deptLook(p ? p.dept : (/^same:/.test(g.to) ? aiG[+g.to.slice(5)].dept : g.dept)).colour;
     const byDept = allDepts().map(d => [d, activeProjects().filter(([, x]) => x.dept === d).sort(([, a], [, b]) => a.name.localeCompare(b.name))]).filter(([, l]) => l.length);
     return `<section class="aig ${ask ? 'ask' : ''}" style="--dc:${ask ? 'var(--amber)' : colour}" data-g="${i}">
       ${ask ? `<p class="aiq"><b>Which project is “${esc(g.name || 'no name given')}”?</b></p><div class="chips" style="margin:0 0 8px">${g.maybe.map(id => `<button type="button" class="fchip" data-to="${id}">${esc(S.projects[id].name)}${isClosed(S.projects[id].status) ? ' (finished)' : ''}</button>`).join('')}${others.filter(([o]) => alike(o.name, g.name) >= 0.35).map(([o, j]) => `<button type="button" class="fchip" data-to="same:${j}">Same as “${esc(o.newName)}”</button>`).join('')}<button type="button" class="fchip" data-to="new">New project</button></div>` : ''}
+      ${g.joined ? `<p class="aijoin">${g.joined} topics from one email, kept together. <button type="button" class="link" data-split>Split into separate projects</button></p>` : ''}
       <div class="aihd"><label>Project<select data-k="to">${!g.to ? '<option value="">Choose a project…</option>' : ''}<option value="new" ${isNew ? 'selected' : ''}>+ New project</option>
         ${others.length || /^same:/.test(g.to) ? `<optgroup label="New in this list">${others.map(([o, j]) => `<option value="same:${j}" ${g.to === 'same:' + j ? 'selected' : ''}>Same as “${esc(o.newName)}”</option>`).join('')}</optgroup>` : ''}
         ${p && isClosed(p.status) ? `<option value="${g.to}" selected>${esc(p.name)} (finished)</option>` : ''}
@@ -2347,6 +2371,7 @@ function aiReview(items) {
     const top = $('dlg').scrollTop, asks = aiG.filter(g => !g.to && g.items.some(x => x.on)).length, dup = aiG.reduce((n, g) => n + g.items.filter(x => x.seen).length, 0);
     f.innerHTML = `<h3 tabindex="-1" style="outline:none">Check before adding</h3><p class="muted" style="margin:-6px 0 0">${asks ? `<b class="waiting">${asks} project${asks === 1 ? ' needs' : 's need'} your choice.</b> ` : ''}${dup ? `${dup} item${dup === 1 ? ' looks' : 's look'} already captured, so ${dup === 1 ? 'it is' : 'they are'} unticked. ` : ''}Edit the wording or untick anything you don't want.</p>
       ${aiCut ? '<p class="setupwarn">Part of the answer could not be read. Check that nothing is missing at the end.</p>' : ''}
+      ${aiG.filter(g => !g.gone).length > 1 ? '<div><button type="button" class="btn ghost sm" data-one>Put everything under one project</button></div>' : ''}
       ${aiG.map(group).join('')}
       <div class="aifoot"><p class="aierr" role="alert" hidden></p><div class="row" style="justify-content:flex-end;margin:0"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn" data-go></button></div></div>`;
     btn(); $('dlg').scrollTop = top;
@@ -2370,7 +2395,25 @@ function aiReview(items) {
     if (k === 'dept' && !e.target.closest('[data-i]')) { g.ws = ''; draw(); }
     if (k === 'newName') draw();
   };
-  f.onclick = e => { const b = e.target.closest('[data-to]'); if (b) setTo(aiG[+b.closest('[data-g]').dataset.g], b.dataset.to); };
+  f.onclick = e => {
+    const b = e.target.closest('[data-to]'), at = e.target.closest('[data-g]'); if (b) setTo(aiG[+at.dataset.g], b.dataset.to);
+    if (e.target.closest('[data-split]')) {   // back to one project per topic; new groups go at the end
+      const g = aiG[+at.dataset.g], names = [...new Set(g.items.map(x => x.topic || g.name))], all = g.items;
+      names.forEach((n, k) => { const o = k ? { ...g, maybe: [] } : g, m = aiMatch(n), its = all.filter(x => (x.topic || names[0]) === n), first = its.find(x => x.type !== 'task') || its[0];
+        Object.assign(o, { name: n, newName: n, joined: 0, picked: false, useDue: false, to: m.pid || (m.maybe.length ? '' : 'new'), maybe: m.maybe, items: its, due: first && first.type !== 'task' ? first.due : '' }); if (k) aiG.push(o); mark(o); });
+      draw();
+    }
+    if (e.target.closest('[data-one]')) {   // everything into one: an existing project if there is one, otherwise the first
+      const live = aiG.filter(g => !g.gone), main = live.find(g => S.projects[g.to]) || live[0];
+      live.forEach(g => { if (g === main) return; main.items.push(...g.items); main.due = main.due || g.due; main.dept = main.dept || g.dept; Object.assign(g, { items: [], gone: true, to: 'new' }); });
+      if (!S.projects[main.to]) {   // not an existing project: name it after the email, unless you typed a name
+        const e = main.items.map(x => x.email).filter(Boolean), n = e.length && e.every(y => norm(y) === norm(e[0]) || sameEmail(y, e[0])) ? emailSubject(e[0]) : '';
+        if (n && main.newName === main.name) main.name = main.newName = n;
+        main.to = 'new'; main.maybe = [];
+      }
+      main.joined = 0; mark(main); draw();
+    }
+  };
   f.onsubmit = e => {
     e.preventDefault();
     for (const [i, g] of aiG.entries()) {
